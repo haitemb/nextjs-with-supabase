@@ -13,13 +13,18 @@ Respond ONLY with valid JSON.
 The JSON should follow this format:
 {
   "title": "...",
-  "characters": ["...", "..."],
+  "characters": [
+    { "name": "...", "estimated_gender": "male|female|unknown", "role": "..." }
+  ],
   "scenes": [
     {
       "scene_number": 1,
+      "scene_title": "...",
       "setting": "...",
+      "background_hint": "library|home|street|class|desk",
+      "participants": ["...", "..."],
       "dialogue_lines": [
-        { "character": "...", "text": "..." }
+        { "character": "...", "text": "...", "mood": "...", "action": "..." }
       ]
     }
   ]
