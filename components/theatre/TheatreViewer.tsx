@@ -78,18 +78,40 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
   }, [isPlaying, currentLine, goNextLine]);
 
   if (!currentScene) {
-    return <div className="text-center p-10 text-white">لا توجد مشاهد لعرضها.</div>;
+    return <div className="h-full w-full flex items-center justify-center text-white bg-black">لا توجد مشاهد لعرضها.</div>;
   }
 
+  const progressPercentage = ((lineIndex + 1) / currentScene.dialogue_lines.length) * 100;
+
   return (
-    <div className="w-full max-w-5xl mx-auto rounded-xl overflow-hidden shadow-2xl bg-black flex flex-col h-[80vh] min-h-[600px] border border-gray-800 text-white relative">
+    <div className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-[#0a0e17] text-white">
+      
+      {/* Background Ambient Glows */}
+      <div className="fixed -bottom-64 -left-64 w-[600px] h-[600px] bg-primary/10 blur-[150px] rounded-full z-0 pointer-events-none"></div>
+      <div className="fixed -top-64 -right-64 w-[600px] h-[600px] bg-blue-500/10 blur-[150px] rounded-full z-0 pointer-events-none"></div>
+
       <StageScene
         scene={currentScene}
         currentLine={currentLine}
         playCharacters={play.characters}
       />
 
-      <div className="absolute bottom-0 w-full z-30 p-4 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-32">
+      {/* Top Progress Indicator */}
+      <div className="absolute top-24 left-1/2 -translate-x-1/2 w-1/3 z-30 pointer-events-none hidden md:block">
+        <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+          <div 
+            className="h-full bg-primary shadow-[0_0_10px_#d4af37] transition-all duration-300"
+            style={{ width: `${progressPercentage}%` }}
+          ></div>
+        </div>
+        <div className="flex justify-between mt-2 font-mono uppercase tracking-widest text-xs">
+          <span className="text-slate-400">ACT I, SCENE {sceneIndex + 1}</span>
+          <span className="text-primary">{lineIndex + 1} / {currentScene.dialogue_lines.length}</span>
+        </div>
+      </div>
+
+      {/* Dialogue & Controls */}
+      <div className="absolute bottom-0 w-full z-40 px-4 md:px-12 pb-8 md:pb-12 flex flex-col items-center gap-6">
         <DialogueBox line={currentLine} />
 
         <SceneControls

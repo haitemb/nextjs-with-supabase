@@ -1,22 +1,41 @@
 import Link from "next/link";
-import { ThemeSwitcher } from "./theme-switcher";
+import { Bell, Settings } from "lucide-react";
+import Image from "next/image";
 
 export function Navbar() {
   return (
-    <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-      <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-        <div className="flex gap-5 items-center font-semibold">
-          <Link href={"/dashboard"} className="hover:text-foreground/80">
-            Dashboard
+    <header className="fixed top-0 w-full z-[100] border-b border-white/10 bg-[#141923]/60 backdrop-blur-xl flex justify-between items-center px-8 py-4 shadow-2xl shadow-black/50 transition-all">
+      <div className="flex items-center gap-12">
+        <Link href={"/"} className="text-2xl font-bold tracking-widest text-[#D4AF37] uppercase font-['Inter'] antialiased">
+          Al-Masrah AI
+        </Link>
+        
+        <nav className="hidden md:flex items-center gap-8">
+          <Link href="/dashboard" className="text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 font-['Inter'] antialiased text-sm font-semibold hover:text-white hover:bg-white/5 transition-all duration-300">
+            Theatre
           </Link>
-          <Link href={"/profile"} className="hover:text-foreground/80">
-            Profile
+          <Link href="#" className="text-slate-400 font-medium font-['Inter'] antialiased text-sm hover:text-white hover:bg-white/5 transition-all duration-300">
+            Library
           </Link>
-        </div>
-        <div className="flex items-center gap-4">
-          <ThemeSwitcher />
-        </div>
+          <Link href="#" className="text-slate-400 font-medium font-['Inter'] antialiased text-sm hover:text-white hover:bg-white/5 transition-all duration-300">
+            Scripts
+          </Link>
+        </nav>
       </div>
-    </nav>
+
+      <div className="flex items-center gap-6">
+        <button className="text-[#D4AF37] hover:text-white transition-colors">
+          <Bell size={24} />
+        </button>
+        <button className="text-[#D4AF37] hover:text-white transition-colors">
+          <Settings size={24} />
+        </button>
+        
+        <Link href="/profile" className="w-10 h-10 rounded-full border border-[#D4AF37]/30 overflow-hidden bg-slate-800 flex items-center justify-center hover:border-[#D4AF37] transition-all">
+           {/* Fallback avatar matching stitch style */}
+           <div className="w-full h-full bg-slate-700"></div>
+        </Link>
+      </div>
+    </header>
   );
 }

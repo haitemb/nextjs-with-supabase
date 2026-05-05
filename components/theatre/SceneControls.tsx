@@ -2,8 +2,7 @@
 
 import React from "react";
 import { 
-  Play, Pause, SkipForward, SkipBack, 
-  ChevronRight, ChevronLeft, RotateCcw 
+  Play, Pause, SkipForward, SkipBack, RotateCcw, ListVideo
 } from "lucide-react";
 
 interface SceneControlsProps {
@@ -32,72 +31,50 @@ export function SceneControls({
   sceneProgress
 }: SceneControlsProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 px-4 max-w-4xl mx-auto w-full" dir="ltr">
+    <div className="flex items-center gap-4 relative z-50">
       
-      {/* Progress & Quick navigation */}
-      <div className="flex items-center gap-2 text-white/60 text-sm">
-        <button 
-          onClick={onPrevScene}
-          className="p-2 rounded-full hover:bg-white/10 transition"
-          title="Previous Scene"
-        >
-          <SkipBack size={18} />
-        </button>
-        
-        <div className="px-3 py-1 bg-white/5 rounded-full whitespace-nowrap min-w-[80px] text-center">
-          {sceneProgress.current} / {sceneProgress.total}
-        </div>
-        
-        <button 
-          onClick={onNextScene}
-          className="p-2 rounded-full hover:bg-white/10 transition"
-          title="Next Scene"
-        >
-          <SkipForward size={18} />
-        </button>
-      </div>
+      <button 
+        onClick={onReplayScene}
+        className="w-14 h-14 rounded-full bg-[#141923]/60 backdrop-blur-xl border border-white/5 flex items-center justify-center text-white hover:bg-white/10 transition-all active:scale-90 shadow-lg"
+        title="Replay Scene"
+      >
+        <RotateCcw size={24} />
+      </button>
 
-      {/* Main Playback Controls */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 bg-[#141923]/60 backdrop-blur-xl p-2 rounded-full border border-white/5 shadow-2xl">
         <button 
           onClick={onPrevLine}
           disabled={!hasPrevLine}
-          className="p-3 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:hover:bg-white/10 transition"
+          className="w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-[#D4AF37] disabled:opacity-30 transition-colors"
           title="Previous Line"
         >
-          <ChevronLeft size={24} />
+          <SkipBack size={24} fill="currentColor" className="opacity-80" />
         </button>
 
         <button 
           onClick={onTogglePlay}
-          className="p-4 rounded-full bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/20 transition scale-110"
-          title={isPlaying ? "Pause Auto-play" : "Start Auto-play"}
+          className="w-20 h-20 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#3c2f00] shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:shadow-[0_0_50px_rgba(212,175,55,0.6)] hover:scale-105 transition-all active:scale-95"
         >
-          {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" />}
+          {isPlaying ? <Pause size={36} fill="currentColor" /> : <Play size={36} fill="currentColor" className="ml-1" />}
         </button>
 
         <button 
           onClick={onNextLine}
           disabled={!hasNextLine}
-          className="p-3 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:hover:bg-white/10 transition"
+          className="w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-[#D4AF37] disabled:opacity-30 transition-colors"
           title="Next Line"
         >
-          <ChevronRight size={24} />
+          <SkipForward size={24} fill="currentColor" className="opacity-80" />
         </button>
       </div>
 
-      {/* Replay */}
-      <div>
-        <button 
-          onClick={onReplayScene}
-          className="p-2 rounded-full hover:bg-white/10 text-white/60 hover:text-white transition flex items-center gap-2 text-sm"
-          title="Replay Scene"
-        >
-          <RotateCcw size={18} />
-          <span className="hidden sm:inline">Replay</span>
-        </button>
-      </div>
-      
+      <button 
+        className="w-14 h-14 rounded-full bg-[#141923]/60 backdrop-blur-xl border border-white/5 flex items-center justify-center text-white hover:bg-white/10 transition-all active:scale-90 shadow-lg"
+        title="Scenes List"
+      >
+        <ListVideo size={24} />
+      </button>
+
     </div>
   );
 }

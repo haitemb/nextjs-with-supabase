@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48;
+        }
+        .glass-panel {
+            background: rgba(20, 25, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .character-glow {
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.2));
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#554300",
+                        "on-tertiary": "#2b303d",
+                        "inverse-primary": "#735c00",
+                        "on-secondary-fixed-variant": "#004493",
+                        "primary-fixed-dim": "#e9c349",
+                        "surface": "#0f131c",
+                        "surface-container-high": "#262a34",
+                        "inverse-surface": "#dfe2ef",
+                        "on-secondary-fixed": "#001a41",
+                        "on-secondary": "#002e69",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#574500",
+                        "on-secondary-container": "#00285c",
+                        "on-tertiary-fixed": "#161b27",
+                        "surface-tint": "#e9c349",
+                        "outline": "#99907c",
+                        "surface-dim": "#0f131c",
+                        "surface-container-lowest": "#0a0e17",
+                        "on-tertiary-container": "#404552",
+                        "surface-variant": "#31353f",
+                        "tertiary-fixed-dim": "#c2c6d6",
+                        "error": "#ffb4ab",
+                        "on-surface": "#dfe2ef",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-low": "#181b25",
+                        "tertiary-fixed": "#dee2f3",
+                        "on-surface-variant": "#d0c5af",
+                        "secondary": "#adc6ff",
+                        "primary-container": "#d4af37",
+                        "surface-bright": "#353943",
+                        "error-container": "#93000a",
+                        "on-primary": "#3c2f00",
+                        "inverse-on-surface": "#2c303a",
+                        "surface-container-highest": "#31353f",
+                        "tertiary": "#c9cdde",
+                        "background": "#0f131c",
+                        "outline-variant": "#4d4635",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-fixed-variant": "#424754",
+                        "secondary-fixed": "#d8e2ff",
+                        "secondary-container": "#4b8eff",
+                        "on-error": "#690005",
+                        "primary-fixed": "#ffe088",
+                        "on-background": "#dfe2ef",
+                        "primary": "#f2ca50",
+                        "surface-container": "#1c1f29",
+                        "tertiary-container": "#aeb2c2"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface-container-lowest font-body-md text-on-surface overflow-hidden">
+<!-- Top Navigation Bar (Shared Component) -->
+<header class="fixed top-0 w-full z-50 border-b border-white/10 bg-[#141923]/60 backdrop-blur-xl flex justify-between items-center px-8 py-4 rtl:flex-row-reverse shadow-2xl shadow-black/50">
+<div class="text-2xl font-bold tracking-widest text-[#D4AF37] uppercase font-['Inter'] antialiased tracking-tight">Al-Masrah AI</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 font-['Inter'] antialiased tracking-tight text-sm font-semibold hover:text-white hover:bg-white/5 transition-all duration-300" href="#">Theatre</a>
+<a class="text-slate-400 font-medium font-['Inter'] antialiased tracking-tight text-sm hover:text-white hover:bg-white/5 transition-all duration-300" href="#">Library</a>
+<a class="text-slate-400 font-medium font-['Inter'] antialiased tracking-tight text-sm hover:text-white hover:bg-white/5 transition-all duration-300" href="#">Scripts</a>
+<a class="text-slate-400 font-medium font-['Inter'] antialiased tracking-tight text-sm hover:text-white hover:bg-white/5 transition-all duration-300" href="#">Community</a>
+</nav>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-[#D4AF37] cursor-pointer hover:text-white transition-colors">notifications</span>
+<span class="material-symbols-outlined text-[#D4AF37] cursor-pointer hover:text-white transition-colors">settings</span>
+<div class="w-10 h-10 rounded-full border border-[#D4AF37]/30 overflow-hidden bg-surface-container-high">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="A high-quality portrait of a distinguished man with short-cropped hair and a neat beard, looking directly at the camera with a confident expression. The lighting is soft and cinematic, highlighting his features against a dark, moody background of deep navy and charcoal. The aesthetic is clean, professional, and consistent with a premium AI-driven digital theater platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjuOYpptV3Vy1KkXKJUu98nfARsDpsZglBf649P3xU6vsk0NCn8DVyD3qrThqaY9ukthfnb7H_27pznl4L0jPE3B6oRRVC4PuBCrhwYHUC2aGxdxLUFciSM4WoWtYIz30yADH7_5HZmK3nZb6cho6TOviyHlmNa6ZGok7UeIUU40kYkPVHzJt1wKO_GKkkVK3iOlWqDHdIGwNqj-gfOErufi2FgBU830jitjar1LKCiMei1VkBxp9ttRmaw26PFxgXnGd6GUXLC9Y"/>
+</div>
+</div>
+</header>
+<!-- Immersive Theatre Viewport -->
+<main class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+<!-- Stage Background -->
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent z-10"></div>
+<img alt="Ancient Courtyard Stage" class="w-full h-full object-cover" data-alt="A breathtaking, cinematic view of an ancient Arabic courtyard at night under a brilliant star-filled sky. The architecture features intricate geometric stonework, elegant arches, and a central marble fountain. Warm, flickering lanterns cast long, dramatic shadows across the space, creating a mysterious and premium atmosphere. The color palette is dominated by deep indigo skies, warm golden light from lanterns, and charcoal stone textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3bGFEmJ3O16lw8msoYZtK2dHcA4KsmyEsRXEVhCdcb_LTYQ2ShqJ5lF0CPsmygtbv59vdRVOkl-4_MazH98e8JhY-8uXfVCWZUG80PidyogqE6Ya8Qn65twoo7_BPrI4YhMo2sH91OfvvhgGWUrRIRb074mwkJeRhKTfGqTB52IOZ3DPKYjTxcjxLJtS3p8H7BQ55rGx6meNu4QYcid1nyb1R-qDf3Ulc3q1JdFf7u3TJG2lByTmF_wCPPxy4ezSfWaGKDdDM4LY"/>
+</div>
+<!-- Progress Indicator -->
+<div class="absolute top-24 left-1/2 -translate-x-1/2 w-1/3 z-30">
+<div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-2/5 shadow-[0_0_10px_#d4af37]"></div>
+</div>
+<div class="flex justify-between mt-2">
+<span class="text-label-sm font-label-sm text-slate-400">ACT II, SCENE 4</span>
+<span class="text-label-sm font-label-sm text-primary">04:12 / 12:45</span>
+</div>
+</div>
+<!-- Characters Stage -->
+<div class="relative z-20 w-full h-full flex justify-between items-end px-[10%] pb-64">
+<!-- Character 1 -->
+<div class="character-glow group flex flex-col items-center">
+<div class="relative w-72 h-96 lg:w-96 lg:h-[32rem]">
+<img alt="Character Sultan" class="w-full h-full object-contain" data-alt="A full-length character illustration of an authoritative figure in ornate, traditional Arabic royal attire. He wears a majestic gold-embroidered thobe and a matching agal, with a stern yet thoughtful expression. The lighting is focused, casting sharp highlights on the silk fabric and metallic embroidery. The style is hyper-realistic and cinematic, fitting for a high-end digital theater production with a moody, dramatic background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkqvfRjVoYRVv8YjPYF9dEr_NxMS1KSNjwutw0T5oPxxHtYYXA0uQDnV2MwS7pkdFEWTgw5RurKd2GoExSCt3YeTTDncRIvIpmqT0vsUCAgAJlNybyaFfDUAe1AYsl_EZ82cFHgaWrdSAmyLAAsagTh-CxaisRLL5jVQWX_8FiXLITcuE30t-uGq-EYW30sLHwZ1I19WUzvAkcaOdJvDBlDVwpx6lyW4MSXdpy9_GGnlMRAcuTwJ3VlV0m0dT4IGtcYLfyXgRPR2s"/>
+</div>
+<div class="mt-4 px-4 py-1 glass-panel rounded-full text-label-sm font-label-sm text-primary uppercase tracking-widest">Sultan Al-Rashid</div>
+</div>
+<!-- Character 2 -->
+<div class="character-glow group flex flex-col items-center">
+<div class="relative w-72 h-96 lg:w-96 lg:h-[32rem]">
+<img alt="Character Advisor" class="w-full h-full object-contain" data-alt="A full-length character illustration of a wise, older advisor in minimalist, high-quality linen garments. She has an observant and calm expression, with subtle age lines that convey depth and experience. The lighting is soft and ambient, emphasizing the natural textures of her clothing. The visual style is consistent with a premium cinematic dark-mode aesthetic, featuring rich contrast and high detail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4OkaGUFjV_2aO9tyRNvCBHP46sFNhWgKo7N-VZA6Gko35BFo113RXcrQgu588G_q_oA4OSH5VbyzA75-0sn57XrUHtstNFddBHLOfXv0ppUd7GpakzE7L_NEPf4z4SBFGCNTlO8mCf03-nIvoPeg5BbHInLY68z2VAu1u_mK-1j-Uw6buv2ihZnOAVkjSb7G4UwVi_8NNMrV6IM_X5ORrSUcRkRUm43qQ5AUS-uTGr2Z413nIRFOeQss3jC_y9WzFEZM0zOi5VPY"/>
+</div>
+<div class="mt-4 px-4 py-1 glass-panel rounded-full text-label-sm font-label-sm text-primary uppercase tracking-widest">Advisor Zoya</div>
+</div>
+</div>
+<!-- Dialogue & Controls Container -->
+<div class="absolute bottom-0 w-full z-40 px-12 pb-12 flex flex-col items-center gap-8">
+<!-- Dialogue Box -->
+<div class="w-full max-w-5xl glass-panel rounded-2xl p-10 flex flex-col items-center text-center shadow-2xl relative">
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary-container text-on-primary-container px-6 py-1 rounded-full font-bold text-sm tracking-widest uppercase">
+                    Now Speaking
+                </div>
+<h2 class="font-headline-lg text-headline-lg text-white mb-4 leading-relaxed" dir="rtl">
+                    "إنّ النجومَ لا تُخفي أسرارَها عمّن يبحثُ بقلبٍ صادقٍ يا زويا. هل ترينَ ذاك الوهج؟"
+                </h2>
+<p class="font-body-lg text-body-lg text-slate-300">
+                    "The stars do not hide their secrets from those who seek with a sincere heart, Zoya. Do you see that glow?"
+                </p>
+</div>
+<!-- Controls -->
+<div class="flex items-center gap-4">
+<button class="w-14 h-14 rounded-full glass-panel flex items-center justify-center text-white hover:bg-white/10 transition-all active:scale-90 border-white/5">
+<span class="material-symbols-outlined" data-icon="replay">replay</span>
+</button>
+<div class="flex items-center gap-2 glass-panel p-2 rounded-full border-white/5">
+<button class="w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="skip_previous">skip_previous</span>
+</button>
+<button class="w-20 h-20 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:shadow-[0_0_50px_rgba(212,175,55,0.6)] hover:scale-105 transition-all active:scale-95">
+<span class="material-symbols-outlined text-4xl" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button class="w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="skip_next">skip_next</span>
+</button>
+</div>
+<button class="w-14 h-14 rounded-full glass-panel flex items-center justify-center text-white hover:bg-white/10 transition-all active:scale-90 border-white/5">
+<span class="material-symbols-outlined" data-icon="closed_caption">closed_caption</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Interaction Tooltip (Right Side) -->
+<div class="fixed right-8 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-50">
+<button class="group relative w-12 h-12 glass-panel rounded-xl flex items-center justify-center text-slate-400 hover:text-primary-container transition-all">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+<span class="absolute right-16 opacity-0 group-hover:opacity-100 transition-opacity bg-surface-container-high px-3 py-1 rounded text-label-sm whitespace-nowrap">Edit Script</span>
+</button>
+<button class="group relative w-12 h-12 glass-panel rounded-xl flex items-center justify-center text-slate-400 hover:text-primary-container transition-all">
+<span class="material-symbols-outlined" data-icon="camera">camera</span>
+<span class="absolute right-16 opacity-0 group-hover:opacity-100 transition-opacity bg-surface-container-high px-3 py-1 rounded text-label-sm whitespace-nowrap">Switch Angle</span>
+</button>
+<button class="group relative w-12 h-12 glass-panel rounded-xl flex items-center justify-center text-slate-400 hover:text-primary-container transition-all">
+<span class="material-symbols-outlined" data-icon="palette">palette</span>
+<span class="absolute right-16 opacity-0 group-hover:opacity-100 transition-opacity bg-surface-container-high px-3 py-1 rounded text-label-sm whitespace-nowrap">Lighting</span>
+</button>
+</div>
+<!-- Background Ambient Glows -->
+<div class="fixed -bottom-64 -left-64 w-[600px] h-[600px] bg-primary-container/10 blur-[150px] rounded-full z-0 pointer-events-none"></div>
+<div class="fixed -top-64 -right-64 w-[600px] h-[600px] bg-secondary-container/10 blur-[150px] rounded-full z-0 pointer-events-none"></div>
+</body></html>
