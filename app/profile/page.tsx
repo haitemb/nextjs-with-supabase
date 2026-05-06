@@ -23,13 +23,15 @@ async function ProfileContent() {
   const name = profile?.name
     || user.email?.split('@')[0]
     || "مستخدم";
+    
+  const avatarUrl = profile?.avatar_url || null;
 
-  return <ProfileClient initialUser={user} initialName={name} />;
+  return <ProfileClient initialUser={user} initialName={name} initialAvatar={avatarUrl} />;
 }
 
 export default function ProfilePage() {
   return (
-    <div className="flex-1 w-full flex flex-col min-h-screen bg-[#0f131a]" dir="rtl">
+    <div className="flex-1 w-full flex flex-col min-h-screen bg-background" dir="rtl">
       <Navbar />
       <main className="flex-1 flex flex-col px-4 sm:px-6 md:px-8 max-w-5xl mx-auto w-full pt-[120px] pb-16">
         <Suspense fallback={

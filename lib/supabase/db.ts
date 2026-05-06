@@ -8,6 +8,7 @@ export interface Profile {
   id: string;
   name: string | null;
   email: string | null;
+  avatar_url: string | null;
   created_at: string;
 }
 
@@ -66,6 +67,25 @@ export async function updateProfileName(newName: string): Promise<{ success: boo
 
   return { success: true };
 }
+
+export async function updateProfileAvatar(url: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "غير مسجل الدخول" };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ avatar_url: url })
+    .eq("id", user.id);
+
+  if (error) {
+    console.error("[DB] updateProfileAvatar error:", error.message);
+    return { success: false, error: error.message };
+  }
+
+  return { success: true };
+}
+
 
 // ============================================
 // Plays
@@ -158,4 +178,33 @@ export async function fetchUsageLimits(): Promise<UsageLimits | null> {
   }
 
   return data as UsageLimits;
+}
+
+export async function decrementUsageLimit(): Promise<{ success: boolean; error?: string; remaining?: number }> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "غير مسجل الدخول" };
+
+  // 1. Fetch current limits
+  const currentLimits = await fetchUsageLimits();
+  if (!currentLimits) return { success: false, error: "لم يتم العثور على حدود الاستخدام" };
+
+  if (currentLimits.remaining_generations <= 0) {
+    return { success: false, error: "لقد استهلكت جميع المحاولات المجانية" };
+  }
+
+  // 2. Decrement limit
+  const newRemaining = currentLimits.remaining_generations - 1;
+
+  const { error } = await supabase
+    .from("usage_limits")
+    .update({ remaining_generations: newRemaining })
+    .eq("user_id", user.id);
+
+  if (error) {
+    console.error("[DB] decrementUsageLimit error:", error.message);
+    return { success: false, error: error.message };
+  }
+
+  return { success: true, remaining: newRemaining };
 }

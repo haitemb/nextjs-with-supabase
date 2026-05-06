@@ -17,7 +17,7 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <div className="flex-1 w-full flex flex-col min-h-screen bg-[#0f131a]" dir="rtl">
+    <div className="flex-1 w-full flex flex-col min-h-screen bg-background" dir="rtl">
       <Navbar />
       <main className="flex-1 flex flex-col px-4 sm:px-6 md:px-8 max-w-6xl mx-auto w-full pt-[120px] pb-16">
         <Suspense fallback={

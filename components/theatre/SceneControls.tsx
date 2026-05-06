@@ -35,17 +35,17 @@ export function SceneControls({
       
       <button 
         onClick={onReplayScene}
-        className="w-14 h-14 rounded-full bg-[#141923]/60 backdrop-blur-xl border border-white/5 flex items-center justify-center text-white hover:bg-white/10 transition-all active:scale-90 shadow-lg"
+        className="w-14 h-14 rounded-full bg-card/60 backdrop-blur-xl border border-border/50 flex items-center justify-center text-foreground hover:bg-white/10 transition-all active:scale-90 shadow-lg"
         title="Replay Scene"
       >
         <RotateCcw size={24} />
       </button>
 
-      <div className="flex items-center gap-2 bg-[#141923]/60 backdrop-blur-xl p-2 rounded-full border border-white/5 shadow-2xl">
+      <div className="flex items-center gap-2 bg-card/60 backdrop-blur-xl p-2 rounded-full border border-border/50 shadow-2xl">
         <button 
           onClick={onPrevLine}
           disabled={!hasPrevLine}
-          className="w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-[#D4AF37] disabled:opacity-30 transition-colors"
+          className="w-14 h-14 rounded-full flex items-center justify-center text-foreground hover:text-[#D4AF37] disabled:opacity-30 transition-colors"
           title="Previous Line"
         >
           <SkipBack size={24} fill="currentColor" className="opacity-80" />
@@ -61,7 +61,7 @@ export function SceneControls({
         <button 
           onClick={onNextLine}
           disabled={!hasNextLine}
-          className="w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-[#D4AF37] disabled:opacity-30 transition-colors"
+          className="w-14 h-14 rounded-full flex items-center justify-center text-foreground hover:text-[#D4AF37] disabled:opacity-30 transition-colors"
           title="Next Line"
         >
           <SkipForward size={24} fill="currentColor" className="opacity-80" />
@@ -69,7 +69,7 @@ export function SceneControls({
       </div>
 
       <button 
-        className="w-14 h-14 rounded-full bg-[#141923]/60 backdrop-blur-xl border border-white/5 flex items-center justify-center text-white hover:bg-white/10 transition-all active:scale-90 shadow-lg"
+        className="w-14 h-14 rounded-full bg-card/60 backdrop-blur-xl border border-border/50 flex items-center justify-center text-foreground hover:bg-white/10 transition-all active:scale-90 shadow-lg"
         title="Scenes List"
       >
         <ListVideo size={24} />

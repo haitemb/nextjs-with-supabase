@@ -19,7 +19,7 @@ async function HomeContent() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-primary/10 blur-[120px] rounded-full pointer-events-none -z-10"></div>
       
       <div className="flex-1 w-full flex flex-col items-center relative z-10">
-        <nav className="w-full flex justify-center border-b border-white/10 h-20 bg-background/50 backdrop-blur-md">
+        <nav className="w-full flex justify-center border-b border-border h-20 bg-background/50 backdrop-blur-md">
           <div className="w-full max-w-7xl flex justify-between items-center px-6">
             <Link href={"/"} className="font-bold text-2xl tracking-widest text-primary">
               AL-MASRAH AI
@@ -31,7 +31,7 @@ async function HomeContent() {
         </nav>
         
         <div className="flex-1 flex flex-col justify-center items-center gap-8 max-w-4xl p-5 text-center mt-20">
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-white leading-tight">
+          <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground leading-tight">
             The Future of <span className="text-primary">Theatre</span> is Here.
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">

@@ -54,13 +54,13 @@ export function UpdatePasswordForm({
         <p className="text-slate-400 text-base">منصة لتحويل النصوص المسرحية إلى تجربة تفاعلية</p>
       </div>
 
-      <div className="bg-[#141923]/80 backdrop-blur-xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
+      <div className="bg-card/80 backdrop-blur-xl border border-border shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent"></div>
         
         {!isSuccess ? (
           <>
             <div className="mb-8 text-center sm:text-right">
-              <h2 className="text-3xl font-bold text-white">إعادة تعيين كلمة المرور</h2>
+              <h2 className="text-3xl font-bold text-foreground">إعادة تعيين كلمة المرور</h2>
               <p className="text-slate-400 text-base mt-2">
                 أدخل كلمة المرور الجديدة لحسابك
               </p>
@@ -77,7 +77,7 @@ export function UpdatePasswordForm({
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="bg-[#1a212d] border-white/10 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-white text-left px-4 placeholder:text-slate-600 transition-all"
+                    className="bg-[#1a212d] border-border focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-foreground text-left px-4 placeholder:text-slate-600 transition-all"
                     dir="ltr"
                   />
                 </div>
@@ -91,7 +91,7 @@ export function UpdatePasswordForm({
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="bg-[#1a212d] border-white/10 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-white text-left px-4 placeholder:text-slate-600 transition-all"
+                    className="bg-[#1a212d] border-border focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-foreground text-left px-4 placeholder:text-slate-600 transition-all"
                     dir="ltr"
                   />
                 </div>
@@ -110,7 +110,7 @@ export function UpdatePasswordForm({
               <CheckCircle2 size={40} className="text-green-400" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-white mb-2">تم التحديث بنجاح!</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-2">تم التحديث بنجاح!</h2>
               <p className="text-slate-400 text-base">
                 تم تغيير كلمة المرور الخاصة بك بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
               </p>

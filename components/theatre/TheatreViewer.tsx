@@ -78,13 +78,13 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
   }, [isPlaying, currentLine, goNextLine]);
 
   if (!currentScene) {
-    return <div className="h-full w-full flex items-center justify-center text-white bg-black">لا توجد مشاهد لعرضها.</div>;
+    return <div className="h-full w-full flex items-center justify-center text-foreground bg-background">لا توجد مشاهد لعرضها.</div>;
   }
 
   const progressPercentage = ((lineIndex + 1) / currentScene.dialogue_lines.length) * 100;
 
   return (
-    <div className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-[#0a0e17] text-white">
+    <div className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-[#0a0e17] text-foreground">
       
       {/* Background Ambient Glows */}
       <div className="fixed -bottom-64 -left-64 w-[600px] h-[600px] bg-primary/10 blur-[150px] rounded-full z-0 pointer-events-none"></div>
