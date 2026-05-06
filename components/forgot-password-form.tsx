@@ -3,17 +3,15 @@
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Cairo } from "next/font/google";
+import { ArrowRight } from "lucide-react";
+
+const cairo = Cairo({ subsets: ["arabic"], weight: ["400", "500", "600", "700"] });
 
 export function ForgotPasswordForm({
   className,
@@ -21,85 +19,78 @@ export function ForgotPasswordForm({
 }: React.ComponentPropsWithoutRef<"div">) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
-  const handleForgotPassword = async (e: React.FormEvent) => {
+  const handleRequestReset = async (e: React.FormEvent) => {
     e.preventDefault();
     const supabase = createClient();
     setIsLoading(true);
     setError(null);
 
     try {
-      // The url which will be included in the email. This URL needs to be configured in your redirect URLs in the Supabase dashboard at https://supabase.com/dashboard/project/_/auth/url-configuration
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/update-password`,
-      });
+      const { error } = await supabase.auth.resetPasswordForEmail(email);
       if (error) throw error;
-      setSuccess(true);
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      
+      router.push(`/auth/verify?email=${encodeURIComponent(email)}&type=recovery`);
+    } catch (error: any) {
+      setError(error.message || "حدث خطأ أثناء إرسال الرمز");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      {success ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Check Your Email</CardTitle>
-            <CardDescription>Password reset instructions sent</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              If you registered using your email and password, you will receive
-              a password reset email.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Reset Your Password</CardTitle>
-            <CardDescription>
-              Type in your email and we&apos;ll send you a link to reset your
-              password
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleForgotPassword}>
-              <div className="flex flex-col gap-6">
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="m@example.com"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                {error && <p className="text-sm text-red-500">{error}</p>}
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? "Sending..." : "Send reset email"}
-                </Button>
-              </div>
-              <div className="mt-4 text-center text-sm">
-                Already have an account?{" "}
-                <Link
-                  href="/auth/login"
-                  className="underline underline-offset-4"
-                >
-                  Login
-                </Link>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      )}
+    <div className={cn(`flex flex-col gap-8 w-full mx-auto ${cairo.className}`, className)} {...props} dir="rtl">
+      <div className="text-center mb-2">
+        <h1 className="font-bold text-4xl tracking-widest text-[#D4AF37] mb-3">المسرح AI</h1>
+        <p className="text-slate-400 text-base">منصة لتحويل النصوص المسرحية إلى تجربة تفاعلية</p>
+      </div>
+
+      <div className="bg-[#141923]/80 backdrop-blur-xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent"></div>
+        
+        <div className="mb-8 text-center sm:text-right">
+          <h2 className="text-3xl font-bold text-white">استعادة كلمة المرور</h2>
+          <p className="text-slate-400 text-base mt-2">
+            أدخل بريدك الإلكتروني وسنرسل لك رمز التحقق
+          </p>
+        </div>
+
+        <form onSubmit={handleRequestReset}>
+          <div className="flex flex-col gap-6">
+            <div className="grid gap-3">
+              <Label htmlFor="email" className="text-slate-300 text-sm font-semibold">البريد الإلكتروني</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="example@email.com"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-[#1a212d] border-white/10 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-white text-left px-4 placeholder:text-slate-600 transition-all"
+                dir="ltr"
+              />
+            </div>
+            
+            {error && <p className="text-sm text-red-400 bg-red-500/10 p-4 rounded-xl border border-red-500/20 font-medium">{error}</p>}
+            
+            <Button type="submit" className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:scale-[1.02] transition-all mt-4" disabled={isLoading}>
+              {isLoading ? "جاري الإرسال..." : "إرسال الرمز"}
+            </Button>
+          </div>
+          
+          <div className="mt-8 text-center text-base">
+            <Link
+              href="/auth/login"
+              className="text-slate-400 hover:text-white font-semibold transition-colors flex items-center justify-center gap-2"
+            >
+              <ArrowRight size={18} />
+              العودة لتسجيل الدخول
+            </Link>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

@@ -1,41 +1,112 @@
+"use client";
+
 import Link from "next/link";
-import { Bell, Settings } from "lucide-react";
-import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { Bell, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { Cairo } from "next/font/google";
+
+const cairo = Cairo({ subsets: ["arabic"], weight: ["400", "600", "700"] });
 
 export function Navbar() {
+  const pathname = usePathname();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const navLinks = [
+    { name: "الرئيسية", href: "/dashboard" },
+    { name: "الملف الشخصي", href: "/profile", mobileOnly: true },
+  ];
+
   return (
-    <header className="fixed top-0 w-full z-[100] border-b border-white/10 bg-[#141923]/60 backdrop-blur-xl flex justify-between items-center px-8 py-4 shadow-2xl shadow-black/50 transition-all">
-      <div className="flex items-center gap-12">
-        <Link href={"/"} className="text-2xl font-bold tracking-widest text-[#D4AF37] uppercase font-['Inter'] antialiased">
-          Al-Masrah AI
+    <header 
+      dir="rtl" 
+      className={`fixed top-0 w-full z-[100] border-b border-white/10 bg-[#141923]/80 backdrop-blur-xl grid grid-cols-2 md:grid-cols-3 items-center px-6 md:px-8 py-4 shadow-2xl shadow-black/50 transition-all ${cairo.className}`}
+    >
+      {/* Right side: Logo */}
+      <div className="flex items-center justify-start">
+        <Link href={"/"} className="text-2xl font-bold tracking-widest text-[#D4AF37] antialiased">
+          المسرح AI
         </Link>
-        
-        <nav className="hidden md:flex items-center gap-8">
-          <Link href="/dashboard" className="text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 font-['Inter'] antialiased text-sm font-semibold hover:text-white hover:bg-white/5 transition-all duration-300">
-            Theatre
-          </Link>
-          <Link href="#" className="text-slate-400 font-medium font-['Inter'] antialiased text-sm hover:text-white hover:bg-white/5 transition-all duration-300">
-            Library
-          </Link>
-          <Link href="#" className="text-slate-400 font-medium font-['Inter'] antialiased text-sm hover:text-white hover:bg-white/5 transition-all duration-300">
-            Scripts
-          </Link>
-        </nav>
       </div>
 
-      <div className="flex items-center gap-6">
-        <button className="text-[#D4AF37] hover:text-white transition-colors">
-          <Bell size={24} />
-        </button>
-        <button className="text-[#D4AF37] hover:text-white transition-colors">
-          <Settings size={24} />
+      {/* Center: Desktop Navigation */}
+      <nav className="hidden md:flex items-center justify-center gap-8">
+        {navLinks.filter(link => !link.mobileOnly).map((link) => {
+          const isActive = pathname === link.href;
+          return (
+            <Link 
+              key={link.href}
+              href={link.href} 
+              className={`text-base font-semibold transition-all duration-300 relative ${
+                isActive 
+                  ? "text-[#D4AF37]" 
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              {link.name}
+              {isActive && (
+                <span className="absolute -bottom-5 left-0 right-0 h-[2px] bg-[#D4AF37] shadow-[0_0_8px_#D4AF37]" />
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Left side: Icons (Desktop) */}
+      <div className="hidden md:flex items-center justify-end gap-6">
+        <button className="text-[#D4AF37] hover:text-white transition-colors relative group">
+          <Bell size={22} />
+          <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-[#141923]"></span>
         </button>
         
-        <Link href="/profile" className="w-10 h-10 rounded-full border border-[#D4AF37]/30 overflow-hidden bg-slate-800 flex items-center justify-center hover:border-[#D4AF37] transition-all">
-           {/* Fallback avatar matching stitch style */}
-           <div className="w-full h-full bg-slate-700"></div>
+        <Link 
+          href="/profile" 
+          className={`w-10 h-10 rounded-full border overflow-hidden flex items-center justify-center transition-all ${
+            pathname === "/profile" 
+              ? "border-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.3)]" 
+              : "border-[#D4AF37]/30 hover:border-[#D4AF37]"
+          }`}
+        >
+           <div className="w-full h-full bg-slate-800 hover:bg-slate-700 transition-colors"></div>
         </Link>
       </div>
+
+      {/* Mobile Menu Button */}
+      <div className="md:hidden flex items-center justify-end gap-5">
+        <button className="text-[#D4AF37] hover:text-white transition-colors relative">
+          <Bell size={22} />
+          <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-[#141923]"></span>
+        </button>
+        <button 
+          className="text-[#D4AF37] hover:text-white transition-colors"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        >
+          {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+        </button>
+      </div>
+
+      {/* Mobile Navigation Menu */}
+      {isMobileMenuOpen && (
+        <div className="absolute top-full right-0 w-full bg-[#141923]/95 backdrop-blur-xl border-b border-white/10 flex flex-col md:hidden py-4 px-6 gap-2 shadow-xl">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link 
+                key={link.href}
+                href={link.href} 
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`text-base font-semibold py-3 px-4 rounded-lg transition-all ${
+                  isActive 
+                    ? "text-[#D4AF37] bg-[#D4AF37]/10" 
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </header>
   );
 }

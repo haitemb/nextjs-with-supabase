@@ -8,6 +8,9 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Cairo } from "next/font/google";
+
+const cairo = Cairo({ subsets: ["arabic"], weight: ["400", "500", "600", "700"] });
 
 export function LoginForm({
   className,
@@ -32,79 +35,82 @@ export function LoginForm({
       });
       if (error) throw error;
       router.push("/dashboard");
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+    } catch (error: any) {
+      setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className={cn("flex flex-col gap-6 w-full max-w-md mx-auto", className)} {...props}>
-      <div className="text-center mb-6">
-        <h1 className="font-bold text-3xl tracking-widest text-primary mb-2">AL-MASRAH AI</h1>
-        <p className="text-muted-foreground text-sm">Premium Theatre Suite</p>
+    <div className={cn(`flex flex-col gap-8 w-full mx-auto ${cairo.className}`, className)} {...props} dir="rtl">
+      <div className="text-center mb-2">
+        <h1 className="font-bold text-4xl tracking-widest text-[#D4AF37] mb-3">المسرح AI</h1>
+        <p className="text-slate-400 text-base">منصة لتحويل النصوص المسرحية إلى تجربة تفاعلية</p>
       </div>
 
-      <div className="bg-card/80 backdrop-blur-xl border border-white/10 shadow-2xl rounded-3xl p-8 sm:p-10 relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+      <div className="bg-[#141923]/80 backdrop-blur-xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent"></div>
         
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-foreground">Welcome Back</h2>
-          <p className="text-muted-foreground text-sm mt-1">
-            Sign in to your account to continue
+        <div className="mb-8 text-center sm:text-right">
+          <h2 className="text-3xl font-bold text-white">مرحباً بعودتك</h2>
+          <p className="text-slate-400 text-base mt-2">
+            سجّل الدخول للمتابعة
           </p>
         </div>
 
         <form onSubmit={handleLogin}>
           <div className="flex flex-col gap-6">
-            <div className="grid gap-2">
-              <Label htmlFor="email" className="text-muted-foreground uppercase text-xs tracking-wider">Email Address</Label>
+            <div className="grid gap-3">
+              <Label htmlFor="email" className="text-slate-300 text-sm font-semibold">البريد الإلكتروني</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="m@example.com"
+                placeholder="example@email.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-black/20 border-white/10 focus-visible:ring-primary h-12 rounded-xl"
+                className="bg-[#1a212d] border-white/10 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-white text-left px-4 placeholder:text-slate-600 transition-all"
+                dir="ltr"
               />
             </div>
             
-            <div className="grid gap-2">
+            <div className="grid gap-3">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-muted-foreground uppercase text-xs tracking-wider">Password</Label>
+                <Label htmlFor="password" className="text-slate-300 text-sm font-semibold">كلمة المرور</Label>
                 <Link
                   href="/auth/forgot-password"
-                  className="text-xs text-primary hover:text-primary/80 transition-colors font-medium"
+                  className="text-sm text-[#D4AF37] hover:text-[#B8860B] transition-colors font-medium"
                 >
-                  Forgot password?
+                  هل نسيت كلمة المرور؟
                 </Link>
               </div>
               <Input
                 id="password"
                 type="password"
+                placeholder="••••••••"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="bg-black/20 border-white/10 focus-visible:ring-primary h-12 rounded-xl"
+                className="bg-[#1a212d] border-white/10 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-white text-left px-4 placeholder:text-slate-600 transition-all"
+                dir="ltr"
               />
             </div>
             
-            {error && <p className="text-sm text-red-400 bg-red-400/10 p-3 rounded-xl border border-red-400/20">{error}</p>}
+            {error && <p className="text-sm text-red-400 bg-red-500/10 p-4 rounded-xl border border-red-500/20 font-medium">{error}</p>}
             
-            <Button type="submit" className="w-full h-12 rounded-xl text-primary-foreground font-bold text-base shadow-lg hover:scale-[1.02] transition-transform mt-2" disabled={isLoading}>
-              {isLoading ? "Signing in..." : "Sign In"}
+            <Button type="submit" className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:scale-[1.02] transition-all mt-4" disabled={isLoading}>
+              {isLoading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
             </Button>
           </div>
           
-          <div className="mt-8 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
+          <div className="mt-8 text-center text-base text-slate-400">
+            ليس لديك حساب؟{" "}
             <Link
               href="/auth/sign-up"
-              className="text-primary hover:underline font-semibold"
+              className="text-[#D4AF37] hover:text-[#B8860B] font-bold transition-colors"
             >
-              Request Access
+              إنشاء حساب
             </Link>
           </div>
         </form>
