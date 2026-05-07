@@ -22,7 +22,7 @@ export function LoginForm({
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const supabase = createClient();
     setIsLoading(true);
@@ -34,6 +34,8 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
+      // Refresh server cache so profile/dashboard load fresh data for the new user
+      router.refresh();
       router.push("/dashboard");
     } catch (error: any) {
       setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
@@ -51,7 +53,7 @@ export function LoginForm({
 
       <div className="bg-card/80 backdrop-blur-xl border border-border shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent"></div>
-        
+
         <div className="mb-8 text-center sm:text-right">
           <h2 className="text-3xl font-bold text-foreground">مرحباً بعودتك</h2>
           <p className="text-slate-400 text-base mt-2">
@@ -74,7 +76,7 @@ export function LoginForm({
                 dir="ltr"
               />
             </div>
-            
+
             <div className="grid gap-3">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password" className="text-slate-300 text-sm font-semibold">كلمة المرور</Label>
@@ -96,14 +98,14 @@ export function LoginForm({
                 dir="ltr"
               />
             </div>
-            
+
             {error && <p className="text-sm text-red-400 bg-red-500/10 p-4 rounded-xl border border-red-500/20 font-medium">{error}</p>}
-            
+
             <Button type="submit" className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:scale-[1.02] transition-all mt-4" disabled={isLoading}>
               {isLoading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
             </Button>
           </div>
-          
+
           <div className="mt-8 text-center text-base text-slate-400">
             ليس لديك حساب؟{" "}
             <Link

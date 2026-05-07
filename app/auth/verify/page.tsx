@@ -18,25 +18,25 @@ function VerifyForm() {
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const searchParams = useSearchParams();
   const router = useRouter();
-  
+
   const email = searchParams.get("email") || "";
   const type = searchParams.get("type") as "signup" | "recovery" | null;
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
+  const handleVerifyOtp = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!email) {
       setError("البريد الإلكتروني غير متوفر");
       return;
     }
-    
+
     setIsLoading(true);
     setError(null);
 
     const supabase = createClient();
-    
+
     // type parameter mapping for verifyOtp
     const otpType = type === "recovery" ? "recovery" : "email";
 
@@ -71,7 +71,7 @@ function VerifyForm() {
 
       <div className="bg-card/80 backdrop-blur-xl border border-border shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent"></div>
-        
+
         {step === 1 && (
           <>
             <div className="mb-8 text-center sm:text-right">
@@ -97,15 +97,15 @@ function VerifyForm() {
                     maxLength={8}
                   />
                 </div>
-                
+
                 {error && <p className="text-sm text-red-400 bg-red-500/10 p-4 rounded-xl border border-red-500/20 font-medium">{error}</p>}
-                
+
                 <Button type="submit" className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:scale-[1.02] transition-all mt-4" disabled={isLoading}>
                   {isLoading ? "جاري التحقق..." : "تأكيد"}
                 </Button>
-                
+
                 <Link href={type === "recovery" ? "/auth/forgot-password" : "/auth/sign-up"} className="w-full">
-                  <Button 
+                  <Button
                     type="button"
                     variant="outline"
                     className="w-full h-14 rounded-xl border-border hover:bg-white/5 text-slate-300 font-bold text-lg transition-all"
@@ -130,12 +130,13 @@ function VerifyForm() {
                 تم تأكيد حسابك بنجاح. يمكنك الآن المتابعة إلى المنصة.
               </p>
             </div>
-            
-            <Link href="/dashboard" className="w-full mt-4">
-              <Button className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-lg">
-                الذهاب إلى المنصة
-              </Button>
-            </Link>
+
+            <Button
+              onClick={() => { window.location.href = "/dashboard"; }}
+              className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-lg mt-4"
+            >
+              الذهاب إلى المنصة
+            </Button>
           </div>
         )}
 

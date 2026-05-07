@@ -23,9 +23,9 @@ export function UpdatePasswordForm({
   const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
 
-  const handleUpdatePassword = async (e: React.FormEvent) => {
+  const handleUpdatePassword = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+
     if (password !== confirmPassword) {
       setError("كلمات المرور غير متطابقة");
       return;
@@ -38,7 +38,7 @@ export function UpdatePasswordForm({
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      
+
       setIsSuccess(true);
     } catch (error: any) {
       setError(error.message || "حدث خطأ أثناء تحديث كلمة المرور");
@@ -56,7 +56,7 @@ export function UpdatePasswordForm({
 
       <div className="bg-card/80 backdrop-blur-xl border border-border shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent"></div>
-        
+
         {!isSuccess ? (
           <>
             <div className="mb-8 text-center sm:text-right">
@@ -81,7 +81,7 @@ export function UpdatePasswordForm({
                     dir="ltr"
                   />
                 </div>
-                
+
                 <div className="grid gap-3">
                   <Label htmlFor="confirm-password" className="text-slate-300 text-sm font-semibold">تأكيد كلمة المرور</Label>
                   <Input
@@ -95,9 +95,9 @@ export function UpdatePasswordForm({
                     dir="ltr"
                   />
                 </div>
-                
+
                 {error && <p className="text-sm text-red-400 bg-red-500/10 p-4 rounded-xl border border-red-500/20 font-medium">{error}</p>}
-                
+
                 <Button type="submit" className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:scale-[1.02] transition-all mt-4" disabled={isLoading}>
                   {isLoading ? "جاري التحديث..." : "تحديث كلمة المرور"}
                 </Button>
@@ -115,9 +115,9 @@ export function UpdatePasswordForm({
                 تم تغيير كلمة المرور الخاصة بك بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
               </p>
             </div>
-            
-            <Button 
-              onClick={() => router.push('/auth/login')} 
+
+            <Button
+              onClick={() => router.push('/auth/login')}
               className="w-full h-14 rounded-xl bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold text-lg shadow-lg mt-4"
             >
               الذهاب لتسجيل الدخول
