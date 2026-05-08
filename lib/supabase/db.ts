@@ -25,6 +25,9 @@ export interface UsageLimits {
   id: string;
   user_id: string;
   remaining_generations: number;
+  max_generations: number;
+  recharge_interval_hours: number;
+  last_recharge_at: string;
 }
 
 // ============================================
@@ -180,31 +183,26 @@ export async function fetchUsageLimits(): Promise<UsageLimits | null> {
   return data as UsageLimits;
 }
 
-export async function decrementUsageLimit(): Promise<{ success: boolean; error?: string; remaining?: number }> {
+export async function decrementUsageLimit(): Promise<{ success: boolean; error?: string; remaining?: number; refreshed?: boolean }> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "غير مسجل الدخول" };
-
-  // 1. Fetch current limits
-  const currentLimits = await fetchUsageLimits();
-  if (!currentLimits) return { success: false, error: "لم يتم العثور على حدود الاستخدام" };
-
-  if (currentLimits.remaining_generations <= 0) {
-    return { success: false, error: "لقد استهلكت جميع المحاولات المجانية" };
-  }
-
-  // 2. Decrement limit
-  const newRemaining = currentLimits.remaining_generations - 1;
-
-  const { error } = await supabase
-    .from("usage_limits")
-    .update({ remaining_generations: newRemaining })
-    .eq("user_id", user.id);
+  
+  const { data, error } = await supabase.rpc("decrement_usage");
 
   if (error) {
     console.error("[DB] decrementUsageLimit error:", error.message);
-    return { success: false, error: error.message };
+    return { success: false, error: "حدث خطأ أثناء تحديث الرصيد" };
   }
 
-  return { success: true, remaining: newRemaining };
+  // data will be an array like [{ remaining: 4, refreshed: false }]
+  if (!data || data.length === 0) {
+    return { success: false, error: "لقد استهلكت جميع المحاولات المجانية" };
+  }
+
+  const result = data[0];
+
+  return { 
+    success: true, 
+    remaining: result.remaining,
+    refreshed: result.refreshed
+  };
 }

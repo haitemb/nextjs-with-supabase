@@ -14,5 +14,5 @@ export function LogoutButton() {
     window.location.href = "/auth/login";
   };
 
-  return <Button onClick={logout}>Logout</Button>;
+  return <Button onClick={logout}>تسجيل الخروج</Button>;
 }

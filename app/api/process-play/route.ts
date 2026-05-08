@@ -3,6 +3,8 @@ import { extractText } from "@/lib/extraction-service";
 import { validateArabicText } from "@/lib/arabic-validator";
 import { runOcrFallback } from "@/lib/ocr-fallback";
 import { extractPlayStructure } from "@/lib/gemini-service";
+import { createClient } from "@/lib/supabase/server";
+import { savePlayQuery, decrementUsageLimitQuery } from "@/lib/supabase/queries";
 
 export async function POST(request: Request) {
   try {
@@ -72,12 +74,38 @@ export async function POST(request: Request) {
       console.log("[API] OCR Fallback Usage: NOT USED (text is valid).");
     }
 
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     // Gemini
     console.log("[API] Sending text to Gemini...");
     const resultJson = await extractPlayStructure(extractedString);
     console.log("[API] Parsed JSON Result:\n", JSON.stringify(resultJson, null, 2));
 
-    return NextResponse.json({ data: resultJson });
+    // Save Play to Supabase
+    const saveResult = await savePlayQuery(supabase, {
+      title: resultJson.title || "مشروع بدون عنوان",
+      content: extractedString,
+      generatedJson: resultJson
+    });
+
+    if (!saveResult.success) {
+      console.error("[API] Failed to save play:", saveResult.error);
+      return NextResponse.json({ error: "Failed to save generated play." }, { status: 500 });
+    }
+
+    // Decrement Usage (Atomic)
+    const decrementResult = await decrementUsageLimitQuery(supabase);
+    
+    return NextResponse.json({ 
+      data: resultJson,
+      playId: saveResult.play?.id,
+      remaining: decrementResult.remaining,
+      refreshed: decrementResult.refreshed
+    });
     
   } catch (err: any) {
      console.error("[API Process Error]", err);

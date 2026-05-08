@@ -119,35 +119,18 @@ export function DashboardClient() {
       const generatedJson = data.data;
       setResult(generatedJson);
 
-      // Save play to Supabase
-      const title = generatedJson?.title || "مشروع بدون عنوان";
-      const originalContent = text || file?.name || "";
-      
-      const saveResult = await savePlay({
-        title,
-        content: originalContent,
-        generatedJson,
-      });
-
-      if (saveResult.success) {
-        console.log("[Dashboard] Play saved successfully:", saveResult.play?.id);
-        
-        // Decrement usage limits
-        const decrementResult = await decrementUsageLimit();
-        if (decrementResult.success && decrementResult.remaining !== undefined) {
-          setRemainingGenerations(decrementResult.remaining);
-        }
-
-        // Refresh stats
-        const [plays, count] = await Promise.all([
-          fetchRecentPlays(6),
-          fetchPlayCount(),
-        ]);
-        setRecentPlays(plays);
-        setPlayCount(count);
-      } else {
-        console.error("[Dashboard] Failed to save play:", saveResult.error);
+      // Update remaining generations from API response
+      if (data.remaining !== undefined) {
+        setRemainingGenerations(data.remaining);
       }
+
+      // Refresh recent plays and count
+      const [plays, count] = await Promise.all([
+        fetchRecentPlays(6),
+        fetchPlayCount(),
+      ]);
+      setRecentPlays(plays);
+      setPlayCount(count);
       
       setProgress(100);
       setProgressText("اكتملت المعالجة بنجاح!");
@@ -210,66 +193,76 @@ export function DashboardClient() {
     <div className={`flex flex-col gap-14 w-full ${cairo.className}`}>
       
       {/* Welcome Section */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold text-foreground tracking-tight">ابدأ مشروعك الجديد</h1>
-        <p className="text-lg text-slate-400">قم بتحويل نص مسرحي إلى تجربة تفاعلية</p>
+      <div className="flex flex-col gap-2 relative">
+        <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 blur-[80px] rounded-full pointer-events-none"></div>
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">ابدأ مشروعك الجديد</h1>
+        <p className="text-lg text-muted-foreground font-medium">قم بتحويل نص مسرحي إلى تجربة تفاعلية سينمائية</p>
       </div>
       
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-3xl p-6 flex items-center justify-between shadow-xl hover:border-[#D4AF37]/30 transition-all duration-300">
-          <div className="flex flex-col gap-1">
-            <span className="text-3xl font-bold text-foreground tracking-tight">
-              {dataLoading ? "..." : playCount}
-            </span>
-            <span className="text-sm font-medium text-slate-400">إجمالي العروض</span>
+        {[
+          { 
+            val: playCount, 
+            label: "إجمالي العروض", 
+            icon: Film, 
+            color: "bg-primary/10 text-primary border-primary/20",
+            loading: dataLoading 
+          },
+          { 
+            val: recentPlays.length > 0 ? formatRelativeTime(recentPlays[0].created_at) : "لا يوجد", 
+            label: "آخر مشروع", 
+            icon: Clock, 
+            color: "bg-secondary text-muted-foreground border-border",
+            loading: dataLoading 
+          },
+          { 
+            val: remainingGenerations !== null ? `${remainingGenerations} محاولة` : "غير محدود", 
+            label: "المحاولات المتبقية", 
+            icon: Sparkles, 
+            color: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+            loading: dataLoading 
+          }
+        ].map((stat, i) => (
+          <div key={i} className="glass-morphism rounded-[2rem] p-8 flex items-center justify-between shadow-xl hover:translate-y-[-4px] transition-all duration-300 group">
+            <div className="flex flex-col gap-1">
+              {stat.loading ? (
+                <div className="h-9 w-24 shimmer rounded-lg mb-2"></div>
+              ) : (
+                <span className="text-3xl font-bold text-foreground tracking-tight group-hover:text-primary transition-colors">
+                  {stat.val}
+                </span>
+              )}
+              <span className="text-[15px] font-medium text-muted-foreground">{stat.label}</span>
+            </div>
+            <div className={`h-16 w-16 rounded-2xl ${stat.color} flex items-center justify-center border shadow-inner transition-transform group-hover:scale-110 group-hover:rotate-3`}>
+              <stat.icon size={28} />
+            </div>
           </div>
-          <div className="h-14 w-14 rounded-2xl bg-[#D4AF37]/10 flex items-center justify-center border border-[#D4AF37]/20 shadow-inner">
-            <Film className="text-[#D4AF37]" size={26} />
-          </div>
-        </div>
-
-        <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-3xl p-6 flex items-center justify-between shadow-xl hover:border-[#D4AF37]/30 transition-all duration-300">
-          <div className="flex flex-col gap-1">
-            <span className="text-3xl font-bold text-foreground tracking-tight">
-              {dataLoading ? "..." : (recentPlays.length > 0 ? formatRelativeTime(recentPlays[0].created_at) : "لا يوجد")}
-            </span>
-            <span className="text-sm font-medium text-slate-400">آخر مشروع</span>
-          </div>
-          <div className="h-14 w-14 rounded-2xl bg-slate-800 flex items-center justify-center border border-border shadow-inner">
-            <Clock className="text-slate-300" size={26} />
-          </div>
-        </div>
-
-        <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-3xl p-6 flex items-center justify-between shadow-xl hover:border-blue-500/30 transition-all duration-300">
-          <div className="flex flex-col gap-1">
-            <span className="text-2xl font-bold text-foreground tracking-tight" dir="rtl">
-              {dataLoading ? "..." : (remainingGenerations !== null ? `${remainingGenerations} محاولة` : "غير محدود")}
-            </span>
-            <span className="text-sm font-medium text-slate-400">عدد المحاولات المتبقية</span>
-          </div>
-          <div className="h-14 w-14 rounded-2xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20 shadow-inner">
-            <Sparkles className="text-blue-400" size={26} />
-          </div>
-        </div>
+        ))}
       </div>
 
       {error && (
-        <div className="text-red-400 text-sm p-4 bg-red-500/10 rounded-2xl border border-red-500/20 flex items-center gap-3">
-          <span className="font-semibold">خطأ:</span> {error}
+        <div className="text-destructive text-sm p-5 bg-destructive/10 rounded-2xl border border-destructive/20 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <Sparkles className="shrink-0" size={18} />
+          <span className="font-medium">{error}</span>
         </div>
       )}
 
       {/* Upload + Text Input Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         
         {/* File Upload Area */}
-        <div className="flex flex-col gap-4">
-          <h3 className="text-xl font-bold text-foreground px-1">رفع ملف</h3>
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-3 px-1">
+            <UploadCloud className="text-primary" size={20} />
+            <h3 className="text-xl font-bold text-foreground">رفع ملف</h3>
+          </div>
           <div 
-            className="bg-card/60 backdrop-blur-sm border-2 border-dashed border-border hover:border-[#D4AF37]/50 transition-all duration-300 rounded-3xl p-10 flex flex-col items-center justify-center text-center gap-6 relative cursor-pointer group h-[300px]" 
+            className="glass-morphism border-2 border-dashed border-border/60 hover:border-primary/50 transition-all duration-500 rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center gap-6 relative cursor-pointer group h-[350px] overflow-hidden" 
             onClick={() => !file && fileInputRef.current?.click()}
           >
+            <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/[0.02] transition-colors duration-500"></div>
             <input 
               type="file" 
               ref={fileInputRef}
@@ -278,25 +271,25 @@ export function DashboardClient() {
               className="hidden"
             />
             
-            <div className="h-20 w-20 rounded-full bg-slate-800/80 group-hover:bg-[#D4AF37]/10 flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(212,175,55,0.2)]">
-              <UploadCloud className="text-slate-400 group-hover:text-[#D4AF37] transition-colors duration-500" size={32} />
+            <div className="h-24 w-24 rounded-[2rem] bg-secondary/80 group-hover:bg-primary/10 flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_30px_rgba(212,175,55,0.2)]">
+              <UploadCloud className="text-muted-foreground group-hover:text-primary transition-colors duration-500" size={36} />
             </div>
             
-            <div className="space-y-2">
-              <p className="text-base text-slate-300 font-medium">اسحب الملف هنا أو اضغط للاختيار</p>
-              <p className="text-sm text-slate-500">(PDF, Word, TXT)</p>
+            <div className="space-y-2 relative z-10">
+              <p className="text-lg text-foreground font-semibold">اسحب الملف هنا أو اضغط للاختيار</p>
+              <p className="text-sm text-muted-foreground">يدعم ملفات PDF, Word, TXT حتى 10 ميجابايت</p>
             </div>
 
             {file ? (
-              <div className="mt-2 flex items-center gap-3 bg-[#D4AF37]/10 text-[#D4AF37] px-5 py-2.5 rounded-full text-sm font-bold border border-[#D4AF37]/30 shadow-lg" onClick={(e) => e.stopPropagation()}>
-                <FileText size={18} />
-                <span className="max-w-[150px] truncate">{file.name}</span>
-                <button onClick={() => setFile(null)} className="hover:text-foreground transition-colors ml-2"><X size={18}/></button>
+              <div className="mt-2 flex items-center gap-3 bg-primary/10 text-primary px-6 py-3 rounded-2xl text-[15px] font-bold border border-primary/30 shadow-lg animate-in zoom-in-95" onClick={(e) => e.stopPropagation()}>
+                <FileText size={20} />
+                <span className="max-w-[200px] truncate">{file.name}</span>
+                <button onClick={() => setFile(null)} className="hover:text-foreground transition-colors p-1 rounded-full hover:bg-primary/20 mr-2"><X size={18}/></button>
               </div>
             ) : (
               <Button 
                 variant="outline" 
-                className="mt-2 rounded-full border-border hover:bg-white/5 hover:text-foreground px-8 text-slate-300"
+                className="mt-2 rounded-2xl border-border bg-background/50 hover:bg-primary hover:text-primary-foreground px-10 h-12 text-[15px] font-bold transition-all relative z-10"
                 onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
               >
                 اختيار ملف
@@ -306,12 +299,15 @@ export function DashboardClient() {
         </div>
 
         {/* Text Input Area */}
-        <div className="flex flex-col gap-4">
-          <h3 className="text-xl font-bold text-foreground px-1">إدخال نص يدوي</h3>
-          <div className="relative group h-[300px]">
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-3 px-1">
+            <FileText className="text-primary" size={20} />
+            <h3 className="text-xl font-bold text-foreground">إدخال نص يدوي</h3>
+          </div>
+          <div className="relative group h-[350px]">
             <Textarea
               placeholder="ألصق نص المسرحية هنا للبدء..."
-              className="h-full resize-none bg-card/60 backdrop-blur-sm border-border focus:border-[#D4AF37]/50 rounded-3xl p-6 text-foreground placeholder:text-slate-600 shadow-inner scrollbar-thin scrollbar-thumb-white/10 text-base leading-relaxed transition-colors duration-300"
+              className="h-full resize-none glass-morphism border-border/60 focus:border-primary/50 focus:ring-primary/20 rounded-[2.5rem] p-8 text-foreground placeholder:text-muted-foreground/50 shadow-inner text-base leading-relaxed transition-all duration-300 antialiased"
               value={text}
               onChange={(e) => setText(e.target.value)}
               dir="rtl"
@@ -319,9 +315,9 @@ export function DashboardClient() {
             {text && (
                <button 
                 onClick={() => setText("")} 
-                className="absolute top-4 left-4 p-2 text-slate-500 hover:text-foreground bg-background rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300"
+                className="absolute top-6 left-6 p-2.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300"
               >
-                 <X size={16} />
+                 <X size={18} />
                </button>
             )}
           </div>
@@ -330,85 +326,105 @@ export function DashboardClient() {
       </div>
 
       {/* Generate Button / Progress Bar */}
-      <div className="flex justify-center mt-4 w-full max-w-2xl mx-auto">
+      <div className="flex justify-center mt-6 w-full max-w-2xl mx-auto">
         {loading ? (
-          <div className="w-full flex flex-col gap-4 items-center bg-card/80 backdrop-blur-sm border border-[#D4AF37]/30 rounded-3xl p-6 shadow-[0_0_30px_rgba(212,175,55,0.15)]">
-            <div className="flex items-center justify-between w-full mb-1">
-              <span className="text-sm font-semibold text-[#D4AF37]">{progressText}</span>
-              <span className="text-sm font-bold text-foreground">{Math.round(progress)}%</span>
+          <div className="w-full flex flex-col gap-5 items-center glass-morphism border-primary/30 rounded-[2rem] p-8 shadow-[0_0_50px_rgba(212,175,55,0.15)] animate-in fade-in zoom-in-95 duration-500">
+            <div className="flex items-center justify-between w-full">
+              <div className="flex items-center gap-3">
+                <div className="h-2 w-2 bg-primary rounded-full animate-pulse"></div>
+                <span className="text-[15px] font-bold text-primary">{progressText}</span>
+              </div>
+              <span className="text-sm font-black text-foreground">{Math.round(progress)}%</span>
             </div>
-            <div className="w-full h-3 bg-black/50 rounded-full overflow-hidden border border-border/50 relative">
+            <div className="w-full h-4 bg-secondary rounded-full overflow-hidden border border-border/50 relative">
               <div 
-                className="h-full bg-gradient-to-r from-[#B8860B] to-[#D4AF37] transition-all duration-300 ease-out rounded-full relative"
+                className="h-full bg-gradient-to-r from-primary/80 to-primary transition-all duration-500 ease-out rounded-full relative"
                 style={{ width: `${progress}%` }}
               >
-                <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                <div className="absolute inset-0 bg-white/20 animate-shimmer"></div>
               </div>
             </div>
+            <p className="text-xs text-muted-foreground font-medium">قد تستغرق هذه العملية بضع ثوانٍ اعتماداً على حجم النص</p>
           </div>
         ) : (
           <Button
             onClick={handleGenerate}
             disabled={loading || (!text.trim() && !file) || (remainingGenerations !== null && remainingGenerations <= 0)}
             size="lg"
-            className="relative overflow-hidden group rounded-full px-12 py-7 text-lg font-bold bg-gradient-to-r from-[#B8860B] to-[#D4AF37] text-black shadow-[0_0_30px_rgba(212,175,55,0.25)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)] hover:scale-105 transition-all duration-500 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none"
+            className="relative overflow-hidden group rounded-2xl px-16 py-8 text-xl font-bold bg-primary text-primary-foreground shadow-[0_10px_40px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_50px_rgba(212,175,55,0.5)] hover:scale-105 active:scale-95 transition-all duration-500 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none"
           >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
-            <span className="relative z-10 flex items-center gap-3">
+            <div className="absolute inset-0 bg-white/10 -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-in-out"></div>
+            <span className="relative z-10 flex items-center gap-4">
               توليد المشهد التفاعلي
-              <Sparkles size={22} className="animate-pulse" />
+              <Sparkles size={24} className="animate-pulse" />
             </span>
           </Button>
         )}
       </div>
 
       {/* Recent Projects Section */}
-      <div className="flex flex-col gap-8 mt-16 pb-8 border-t border-border/50 pt-12">
-        <div className="flex justify-between items-center px-2">
-          <h2 className="text-2xl font-bold text-foreground tracking-tight">المشاريع الأخيرة</h2>
+      <div className="flex flex-col gap-10 mt-12 pb-12 border-t border-border/50 pt-16">
+        <div className="flex justify-between items-end px-2">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold text-foreground tracking-tight">المشاريع الأخيرة</h2>
+            <p className="text-[15px] text-muted-foreground font-medium">استعرض وتابع أعمالك التي قمت بإنشائها مؤخراً</p>
+          </div>
           {recentPlays.length > 0 && (
-            <Button variant="ghost" className="text-[#D4AF37] hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full px-6 font-semibold transition-colors">
+            <Button variant="outline" className="text-primary border-primary/20 hover:bg-primary hover:text-primary-foreground rounded-2xl px-8 h-12 font-bold transition-all">
               عرض الكل
             </Button>
           )}
         </div>
         
         {dataLoading ? (
-          <div className="flex justify-center py-16">
-            <div className="flex flex-col items-center gap-4">
-              <div className="h-10 w-10 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-slate-400 text-sm">جاري تحميل المشاريع...</p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-[200px] shimmer rounded-[2rem]"></div>
+            ))}
           </div>
         ) : recentPlays.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-4">
-            <div className="h-20 w-20 rounded-full bg-card border border-border/50 flex items-center justify-center">
-              <Film className="text-slate-600" size={32} />
+          <div className="flex flex-col items-center justify-center py-24 gap-6 glass-morphism rounded-[3rem] border-dashed">
+            <div className="h-24 w-24 rounded-full bg-secondary flex items-center justify-center border border-border">
+              <Film className="text-muted-foreground/30" size={40} />
             </div>
-            <p className="text-slate-400 text-lg font-medium">لا توجد مشاريع بعد</p>
-            <p className="text-slate-500 text-sm">ابدأ بتحويل نص مسرحي لإنشاء أول مشروع لك</p>
+            <div className="text-center space-y-2">
+              <p className="text-xl text-foreground font-bold">لا توجد مشاريع بعد</p>
+              <p className="text-[15px] text-muted-foreground max-w-xs leading-relaxed">ابدأ بتحويل نص مسرحي لإنشاء أول مشروع لك وسيظهر هنا</p>
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {recentPlays.map((play) => (
               <div 
                 key={play.id}
-                className="rounded-3xl border border-border/50 overflow-hidden relative group cursor-pointer shadow-xl hover:border-[#D4AF37]/40 transition-all duration-500 bg-card/80"
+                className="rounded-[2rem] border border-border/50 overflow-hidden relative group cursor-pointer shadow-xl hover:border-primary/40 transition-all duration-500 bg-card/60 backdrop-blur-sm hover:translate-y-[-8px]"
               >
-                <div className="p-6 flex flex-col gap-3 min-h-[140px] justify-between">
-                  <div>
-                    <h3 className="font-bold text-lg text-foreground mb-2 group-hover:text-[#D4AF37] transition-colors line-clamp-2">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-[50px] rounded-full pointer-events-none group-hover:bg-primary/10 transition-colors"></div>
+                <div className="p-8 flex flex-col gap-5 min-h-[200px] justify-between relative z-10">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                        <Film className="text-primary" size={18} />
+                      </div>
+                      <p className="text-[11px] font-bold text-muted-foreground bg-secondary px-3 py-1 rounded-full uppercase tracking-wider">{formatRelativeTime(play.created_at)}</p>
+                    </div>
+                    <h3 className="font-bold text-xl text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       {play.title}
                     </h3>
-                    {play.content && (
-                      <p className="text-sm text-slate-500 line-clamp-2">{play.content.substring(0, 80)}...</p>
-                    )}
                   </div>
-                  <div className="flex items-center justify-between mt-2">
-                    <p className="text-xs font-medium text-slate-400">{formatRelativeTime(play.created_at)}</p>
-                    <div className="h-8 w-8 rounded-lg bg-[#D4AF37]/10 flex items-center justify-center border border-[#D4AF37]/20">
-                      <Film className="text-[#D4AF37]" size={14} />
+                  
+                  <div className="flex items-center justify-between pt-4 border-t border-border/30">
+                    <div className="flex -space-x-2 space-x-reverse">
+                      {[1, 2].map((i) => (
+                        <div key={i} className="w-7 h-7 rounded-full bg-secondary border-2 border-card flex items-center justify-center">
+                          <Sparkles size={10} className="text-muted-foreground" />
+                        </div>
+                      ))}
                     </div>
+                    <span className="text-[13px] font-bold text-primary flex items-center gap-2 group-hover:gap-3 transition-all">
+                      فتح المشروع
+                      <Clock size={14} className="opacity-50" />
+                    </span>
                   </div>
                 </div>
               </div>

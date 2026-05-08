@@ -8,6 +8,7 @@ import { Cairo } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { updateProfileName, updateProfileAvatar } from "@/lib/supabase/db";
 import { createClient } from "@/lib/supabase/client";
+import { getAvatarDisplayUrl } from "@/lib/avatar-utils";
 
 const cairo = Cairo({ subsets: ["arabic"], weight: ["400", "500", "600", "700"] });
 
@@ -22,8 +23,8 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
 
   // User state
   const [name, setName] = useState(initialName);
-  const [email, setEmail] = useState(initialUser.email || "");
-  const [avatarUrl, setAvatarUrl] = useState(initialAvatar || null);
+  const [email] = useState(initialUser.email || "");
+  const [avatarUrl, setAvatarUrl] = useState(getAvatarDisplayUrl(initialAvatar) || null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
@@ -34,6 +35,7 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isPasswordSaving, setIsPasswordSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,11 +62,14 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
 
       setIsUploadingAvatar(true);
       const supabase = createClient();
-      const filePath = `${initialUser.id}-${Date.now()}.${fileExt}`;
+      const filePath = `${initialUser.id}.jpg`;
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(filePath, file);
+        .upload(filePath, file, { 
+          upsert: true,
+          cacheControl: '0'
+        });
 
       if (uploadError) throw uploadError;
 
@@ -73,8 +78,13 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
         .getPublicUrl(filePath);
 
       if (data?.publicUrl) {
-        setAvatarUrl(data.publicUrl);
-        await updateProfileAvatar(data.publicUrl);
+        // Cache bust the URL to ensure the browser fetches the new image even if the path is identical
+        const displayUrl = `${data.publicUrl}?t=${Date.now()}`;
+        setAvatarUrl(displayUrl);
+        await updateProfileAvatar(filePath);
+        
+        // Notify other components (like Navbar) to refresh the profile
+        window.dispatchEvent(new Event("profile-updated"));
       }
     } catch (error) {
       console.error('Error uploading avatar:', error);
@@ -93,6 +103,8 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
     if (result.success) {
       setName(editForm.name);
       setIsEditModalOpen(false);
+      // Notify other components to refresh
+      window.dispatchEvent(new Event("profile-updated"));
     } else {
       setSaveError(result.error || "حدث خطأ أثناء حفظ المعلومات");
     }
@@ -137,27 +149,47 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
     }
   };
 
-  const handleDeleteAccount = () => {
-    setIsDeleteModalOpen(false);
-    // Future: Call Supabase delete API
+  const handleDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      const res = await fetch("/api/delete-account", {
+        method: "POST",
+      });
+      
+      const data = await res.json();
+      
+      if (res.ok) {
+        window.location.href = "/";
+      } else {
+        alert(data.error || "فشل حذف الحساب.");
+      }
+    } catch (err) {
+      console.error("Delete account error:", err);
+      alert("حدث خطأ غير متوقع أثناء محاولة حذف الحساب.");
+    } finally {
+      setIsDeleting(false);
+      setIsDeleteModalOpen(false);
+    }
   };
 
   if (!mounted) return null;
 
   return (
-    <div className={`flex flex-col gap-10 w-full ${cairo.className}`}>
+    <div className={`flex flex-col gap-14 w-full max-w-5xl mx-auto pb-20 ${cairo.className}`}>
 
       {/* Header */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold text-foreground tracking-tight">الملف الشخصي</h1>
-        <p className="text-lg text-slate-400">إدارة حسابك وتفضيلات التطبيق الخاصة بك.</p>
+      <div className="flex flex-col gap-3 relative">
+        <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 blur-[80px] rounded-full pointer-events-none"></div>
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">إعدادات الحساب</h1>
+        <p className="text-lg text-muted-foreground font-medium">إدارة ملفك الشخصي، الأمان، وتفضيلات المظهر</p>
       </div>
 
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-10">
 
         {/* معلومات المستخدم */}
-        <section className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-3xl p-8 shadow-xl flex flex-col md:flex-row items-center md:items-start gap-8">
-          {/* Hidden file input placed OUTSIDE the clickable area to prevent bubbling */}
+        <section className="glass-morphism rounded-[2.5rem] p-10 shadow-2xl flex flex-col md:flex-row items-center md:items-start gap-10 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[100px] rounded-full pointer-events-none group-hover:bg-primary/10 transition-colors duration-700"></div>
+          
           <input 
             ref={avatarInputRef}
             type="file" 
@@ -167,34 +199,39 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
             disabled={isUploadingAvatar}
           />
           <div 
-            className="relative group cursor-pointer" 
+            className="relative group cursor-pointer shrink-0" 
             onClick={(e) => {
               e.stopPropagation();
               avatarInputRef.current?.click();
             }}
           >
-            <div className="h-28 w-28 rounded-full bg-[#1a212d] border border-border overflow-hidden flex items-center justify-center relative shadow-inner">
+            <div className="h-32 w-32 rounded-3xl bg-secondary border-2 border-border overflow-hidden flex items-center justify-center relative shadow-2xl transition-transform duration-500 group-hover:scale-105 group-hover:rotate-2">
               {isUploadingAvatar ? (
-                <Loader2 className="animate-spin text-[#D4AF37]" size={32} />
+                <Loader2 className="animate-spin text-primary" size={32} />
               ) : avatarUrl ? (
                 <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
-                <User size={48} className="text-slate-400" />
+                <User size={56} className="text-muted-foreground/40" />
               )}
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <Camera className="text-white" size={24} />
+              </div>
             </div>
-            <div className="absolute bottom-0 left-0 bg-[#D4AF37] text-black h-10 w-10 rounded-full flex items-center justify-center border-4 border-[#0f131a] shadow-lg cursor-pointer hover:scale-110 transition-transform">
-              <Camera size={18} />
+            <div className="absolute -bottom-2 -left-2 bg-primary text-primary-foreground h-11 w-11 rounded-2xl flex items-center justify-center border-4 border-background shadow-xl cursor-pointer hover:scale-110 transition-transform">
+              <Camera size={20} />
             </div>
           </div>
 
-          <div className="flex-1 text-center md:text-right w-full">
-            <h2 className="text-2xl font-bold text-foreground mb-1">{name}</h2>
-            <p className="text-slate-400 mb-6" dir="ltr">{email}</p>
+          <div className="flex-1 text-center md:text-right w-full space-y-4 pt-2">
+            <div>
+              <h2 className="text-3xl font-bold text-foreground mb-1">{name}</h2>
+              <p className="text-lg text-muted-foreground font-medium" dir="ltr">{email}</p>
+            </div>
 
-            <div className="flex justify-center md:justify-start gap-4">
+            <div className="flex justify-center md:justify-start gap-4 pt-2">
               <Button
                 onClick={() => setIsEditModalOpen(true)}
-                className="bg-[#D4AF37] hover:bg-[#B8860B] text-black px-6 rounded-xl font-bold transition-colors shadow-[0_0_15px_rgba(212,175,55,0.2)] hover:shadow-[0_0_20px_rgba(212,175,55,0.4)]"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground px-10 h-12 rounded-2xl font-bold transition-all shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:translate-y-[-2px]"
               >
                 تعديل المعلومات
               </Button>
@@ -203,21 +240,21 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
         </section>
 
         {/* الأمان */}
-        <section className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-3xl p-8 shadow-xl flex flex-col gap-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="text-[#D4AF37] bg-[#D4AF37]/10 p-2 rounded-lg"><Shield size={24} /></div>
-            <h2 className="text-xl font-bold text-foreground">الأمان</h2>
+        <section className="glass-morphism rounded-[2.5rem] p-10 shadow-2xl flex flex-col gap-8">
+          <div className="flex items-center gap-4">
+            <div className="text-primary bg-primary/10 p-3 rounded-2xl border border-primary/20 shadow-inner"><Shield size={26} /></div>
+            <h2 className="text-2xl font-bold text-foreground">الأمان والخصوصية</h2>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#1a212d] border border-border/50 rounded-2xl p-6">
-            <div>
-              <h3 className="font-semibold text-foreground mb-1">كلمة المرور</h3>
-              <p className="text-sm text-slate-400">حافظ على أمان حسابك بتحديث كلمة المرور بانتظام.</p>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-secondary/50 border border-border/40 rounded-[2rem] p-8 hover:bg-secondary/70 transition-colors">
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-foreground">كلمة المرور</h3>
+              <p className="text-[15px] text-muted-foreground font-medium">حافظ على أمان حسابك بتحديث كلمة المرور بانتظام.</p>
             </div>
             <Button
               variant="outline"
               onClick={() => setIsPasswordModalOpen(true)}
-              className="border-border hover:bg-white/5 hover:text-foreground px-6 rounded-xl font-semibold bg-card"
+              className="border-border/60 hover:bg-primary hover:text-primary-foreground hover:border-primary px-8 h-12 rounded-2xl font-bold transition-all bg-background/50 shadow-sm"
             >
               تغيير كلمة المرور
             </Button>
@@ -225,71 +262,60 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
         </section>
 
         {/* الإعدادات */}
-        <section className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-3xl p-8 shadow-xl flex flex-col gap-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="text-[#D4AF37] bg-[#D4AF37]/10 p-2 rounded-lg"><Settings size={24} /></div>
-            <h2 className="text-xl font-bold text-foreground">الإعدادات</h2>
+        <section className="glass-morphism rounded-[2.5rem] p-10 shadow-2xl flex flex-col gap-8">
+          <div className="flex items-center gap-4">
+            <div className="text-primary bg-primary/10 p-3 rounded-2xl border border-primary/20 shadow-inner"><Settings size={26} /></div>
+            <h2 className="text-2xl font-bold text-foreground">التخصيص</h2>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <h3 className="font-semibold text-foreground">المظهر</h3>
-            <p className="text-sm text-slate-400">اختر مظهر التطبيق المفضل لك.</p>
+          <div className="flex flex-col gap-6">
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-foreground">المظهر العام</h3>
+              <p className="text-[15px] text-muted-foreground font-medium">اختر نمط الألوان الذي يريح عينيك أثناء الإبداع.</p>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
-              <button
-                onClick={() => setTheme("dark")}
-                className={`flex flex-col items-center justify-center gap-3 border rounded-2xl p-6 transition-all ${theme === "dark"
-                    ? "border-[#D4AF37] bg-[#D4AF37]/5 shadow-[0_0_15px_rgba(212,175,55,0.15)]"
-                    : "border-border hover:border-white/30 hover:bg-white/5 bg-[#1a212d]"
-                  }`}
-              >
-                <Moon size={28} className={theme === "dark" ? "text-[#D4AF37]" : "text-slate-400"} />
-                <span className={`text-base font-medium ${theme === "dark" ? "text-[#D4AF37]" : "text-slate-300"}`}>داكن</span>
-              </button>
-
-              <button
-                onClick={() => setTheme("light")}
-                className={`flex flex-col items-center justify-center gap-3 border rounded-2xl p-6 transition-all ${theme === "light"
-                    ? "border-[#D4AF37] bg-[#D4AF37]/5 shadow-[0_0_15px_rgba(212,175,55,0.15)]"
-                    : "border-border hover:border-white/30 hover:bg-white/5 bg-[#1a212d]"
-                  }`}
-              >
-                <Sun size={28} className={theme === "light" ? "text-[#D4AF37]" : "text-slate-400"} />
-                <span className={`text-base font-medium ${theme === "light" ? "text-[#D4AF37]" : "text-slate-300"}`}>فاتح</span>
-              </button>
-
-              <button
-                onClick={() => setTheme("system")}
-                className={`flex flex-col items-center justify-center gap-3 border rounded-2xl p-6 transition-all ${theme === "system"
-                    ? "border-[#D4AF37] bg-[#D4AF37]/5 shadow-[0_0_15px_rgba(212,175,55,0.15)]"
-                    : "border-border hover:border-white/30 hover:bg-white/5 bg-[#1a212d]"
-                  }`}
-              >
-                <Monitor size={28} className={theme === "system" ? "text-[#D4AF37]" : "text-slate-400"} />
-                <span className={`text-base font-medium ${theme === "system" ? "text-[#D4AF37]" : "text-slate-300"}`}>تلقائي</span>
-              </button>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-2">
+              {[
+                { id: "dark", label: "داكن", icon: Moon },
+                { id: "light", label: "فاتح", icon: Sun },
+                { id: "system", label: "تلقائي", icon: Monitor }
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setTheme(item.id)}
+                  className={`flex flex-col items-center justify-center gap-4 border-2 rounded-[2rem] p-8 transition-all duration-300 group ${theme === item.id
+                      ? "border-primary bg-primary/5 shadow-[0_10px_30px_rgba(212,175,55,0.1)]"
+                      : "border-border/60 hover:border-primary/30 hover:bg-secondary bg-secondary/30"
+                    }`}
+                >
+                  <item.icon size={32} className={`transition-transform duration-500 group-hover:scale-110 ${theme === item.id ? "text-primary" : "text-muted-foreground/60"}`} />
+                  <span className={`text-lg font-bold ${theme === item.id ? "text-primary" : "text-muted-foreground"}`}>{item.label}</span>
+                </button>
+              ))}
             </div>
           </div>
         </section>
 
         {/* منطقة الخطر */}
-        <section className="bg-card/60 backdrop-blur-sm border border-red-500/20 rounded-3xl p-8 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className="text-red-400 bg-red-500/10 p-2 rounded-lg mt-1"><AlertTriangle size={24} /></div>
-            <div>
-              <h2 className="text-xl font-bold text-red-400 mb-1">منطقة الخطر</h2>
-              <p className="text-sm text-slate-400 max-w-md">بمجرد حذف حسابك، لن تتمكن من استعادته. يرجى توخي الحذر.</p>
+        <section className="glass-morphism rounded-[2.5rem] p-10 shadow-2xl border-destructive/20 flex flex-col sm:flex-row items-center justify-between gap-8 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 w-64 h-64 bg-destructive/5 blur-[100px] rounded-full pointer-events-none group-hover:bg-destructive/10 transition-colors duration-700"></div>
+          <div className="flex items-start gap-5 relative z-10">
+            <div className="text-destructive bg-destructive/10 p-3 rounded-2xl border border-destructive/20 shadow-inner mt-1"><AlertTriangle size={28} /></div>
+            <div className="space-y-1">
+              <h2 className="text-2xl font-bold text-destructive">منطقة الخطر</h2>
+              <p className="text-[15px] text-muted-foreground font-medium max-w-md leading-relaxed">حذف الحساب سيؤدي إلى مسح جميع أعمالك وبياناتك نهائياً ولا يمكن التراجع عن هذا القرار.</p>
             </div>
           </div>
           <Button
             onClick={() => setIsDeleteModalOpen(true)}
-            className="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-8 py-6 rounded-xl font-bold transition-colors w-full sm:w-auto whitespace-nowrap"
+            variant="destructive"
+            className="bg-destructive/10 hover:bg-destructive text-destructive hover:text-destructive-foreground border border-destructive/30 px-10 h-14 rounded-2xl font-black transition-all w-full sm:w-auto shadow-sm"
           >
-            حذف الحساب
+            حذف الحساب نهائياً
           </Button>
         </section>
 
-        <div className="mt-4 flex justify-center mb-8">
+        <div className="mt-8 flex justify-center pt-6">
           <LogoutButton />
         </div>
 
@@ -297,44 +323,45 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
 
       {/* Edit Info Modal */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" dir="rtl">
-          <div className="bg-background border border-border rounded-3xl p-8 w-full max-w-md shadow-2xl relative">
-            <button onClick={() => setIsEditModalOpen(false)} className="absolute top-6 left-6 text-slate-400 hover:text-foreground transition-colors">
-              <X size={24} />
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-background/80 backdrop-blur-md animate-in fade-in duration-300" dir="rtl">
+          <div className="glass-morphism border-border rounded-[2.5rem] p-10 w-full max-w-md shadow-2xl relative animate-in zoom-in-95 slide-in-from-bottom-4 duration-500">
+            <button onClick={() => setIsEditModalOpen(false)} className="absolute top-8 left-8 text-muted-foreground hover:text-foreground transition-all hover:rotate-90 duration-300">
+              <X size={28} />
             </button>
-            <h2 className="text-2xl font-bold text-foreground mb-6">تعديل المعلومات</h2>
+            <h2 className="text-3xl font-bold text-foreground mb-8">تعديل المعلومات</h2>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">الاسم</label>
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <label className="text-[15px] font-bold text-foreground mr-1">الاسم الكامل</label>
                 <input
                   type="text"
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="w-full bg-[#1a212d] border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:border-[#D4AF37]/50 focus:ring-1 focus:ring-[#D4AF37]/50 transition-all"
+                  className="w-full bg-secondary/50 border border-border/60 rounded-2xl px-5 py-4 text-foreground font-medium focus:outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10 transition-all text-lg"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">البريد الإلكتروني</label>
+              <div className="space-y-2">
+                <label className="text-[15px] font-bold text-foreground mr-1">البريد الإلكتروني</label>
                 <input
                   type="email"
                   value={editForm.email}
-                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="w-full bg-[#1a212d] border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:border-[#D4AF37]/50 focus:ring-1 focus:ring-[#D4AF37]/50 transition-all text-left"
+                  disabled
+                  className="w-full bg-secondary/30 border border-border/40 rounded-2xl px-5 py-4 text-muted-foreground font-medium opacity-70 cursor-not-allowed text-lg text-left"
                   dir="ltr"
                 />
+                <p className="text-[11px] text-muted-foreground mr-1">لا يمكن تغيير البريد الإلكتروني المرتبط بالحساب.</p>
               </div>
             </div>
 
             {saveError && (
-              <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm font-medium">
+              <div className="mt-6 p-4 bg-destructive/10 border border-destructive/20 rounded-2xl text-destructive text-sm font-bold animate-in shake-1">
                 {saveError}
               </div>
             )}
 
-            <div className="mt-8 flex gap-3">
-              <Button onClick={handleSaveInfo} disabled={isSaving} className="flex-1 bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold rounded-xl py-6 text-lg disabled:opacity-50">
-                {isSaving ? <><Loader2 className="animate-spin ml-2" size={20} /> جاري الحفظ...</> : "حفظ التغييرات"}
+            <div className="mt-10">
+              <Button onClick={handleSaveInfo} disabled={isSaving} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-2xl h-16 text-xl shadow-[0_10px_30px_rgba(212,175,55,0.3)] transition-all disabled:opacity-50">
+                {isSaving ? <Loader2 className="animate-spin" size={24} /> : "حفظ التغييرات"}
               </Button>
             </div>
           </div>
@@ -343,51 +370,51 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
 
       {/* Change Password Modal */}
       {isPasswordModalOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" dir="rtl">
-          <div className="bg-background border border-border rounded-3xl p-8 w-full max-w-md shadow-2xl relative">
-            <button onClick={() => setIsPasswordModalOpen(false)} className="absolute top-6 left-6 text-slate-400 hover:text-foreground transition-colors">
-              <X size={24} />
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-background/80 backdrop-blur-md animate-in fade-in duration-300" dir="rtl">
+          <div className="glass-morphism border-border rounded-[2.5rem] p-10 w-full max-w-md shadow-2xl relative animate-in zoom-in-95 slide-in-from-bottom-4 duration-500">
+            <button onClick={() => setIsPasswordModalOpen(false)} className="absolute top-8 left-8 text-muted-foreground hover:text-foreground transition-all hover:rotate-90 duration-300">
+              <X size={28} />
             </button>
-            <h2 className="text-2xl font-bold text-foreground mb-6">تغيير كلمة المرور</h2>
+            <h2 className="text-3xl font-bold text-foreground mb-8">تغيير كلمة المرور</h2>
 
             {passwordError && (
-              <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm font-medium">
+              <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-2xl text-destructive text-sm font-bold animate-in shake-1">
                 {passwordError}
               </div>
             )}
 
             {passwordSuccess && (
-              <div className="mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-sm font-medium flex items-center gap-2">
-                <Check size={18} /> {passwordSuccess}
+              <div className="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-2xl text-green-500 text-sm font-bold flex items-center gap-3">
+                <Check size={20} className="shrink-0" /> {passwordSuccess}
               </div>
             )}
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">كلمة المرور الجديدة</label>
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <label className="text-[15px] font-bold text-foreground mr-1">كلمة المرور الجديدة</label>
                 <input
                   type="password"
                   value={passwordForm.new}
                   onChange={(e) => setPasswordForm({ ...passwordForm, new: e.target.value })}
-                  className="w-full bg-[#1a212d] border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:border-[#D4AF37]/50 transition-all text-left"
+                  className="w-full bg-secondary/50 border border-border/60 rounded-2xl px-5 py-4 text-foreground focus:outline-none focus:border-primary/50 transition-all text-lg text-left"
                   dir="ltr"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">تأكيد كلمة المرور</label>
+              <div className="space-y-2">
+                <label className="text-[15px] font-bold text-foreground mr-1">تأكيد كلمة المرور</label>
                 <input
                   type="password"
                   value={passwordForm.confirm}
                   onChange={(e) => setPasswordForm({ ...passwordForm, confirm: e.target.value })}
-                  className="w-full bg-[#1a212d] border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:border-[#D4AF37]/50 transition-all text-left"
+                  className="w-full bg-secondary/50 border border-border/60 rounded-2xl px-5 py-4 text-foreground focus:outline-none focus:border-primary/50 transition-all text-lg text-left"
                   dir="ltr"
                 />
               </div>
             </div>
 
-            <div className="mt-8 flex gap-3">
-              <Button onClick={handleSavePassword} disabled={isPasswordSaving} className="flex-1 bg-[#D4AF37] hover:bg-[#B8860B] text-black font-bold rounded-xl py-6 text-lg disabled:opacity-50">
-                {isPasswordSaving ? <><Loader2 className="animate-spin ml-2" size={20} /> جاري الحفظ...</> : "حفظ"}
+            <div className="mt-10">
+              <Button onClick={handleSavePassword} disabled={isPasswordSaving} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-2xl h-16 text-xl shadow-[0_10px_30px_rgba(212,175,55,0.3)] transition-all disabled:opacity-50">
+                {isPasswordSaving ? <Loader2 className="animate-spin" size={24} /> : "تحديث كلمة المرور"}
               </Button>
             </div>
           </div>
@@ -396,22 +423,31 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
 
       {/* Delete Account Modal */}
       {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" dir="rtl">
-          <div className="bg-background border border-red-500/20 rounded-3xl p-8 w-full max-w-md shadow-2xl relative">
-            <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-6 left-6 text-slate-400 hover:text-foreground transition-colors">
-              <X size={24} />
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-background/80 backdrop-blur-md animate-in fade-in duration-300" dir="rtl">
+          <div className="glass-morphism border-destructive/20 rounded-[3rem] p-12 w-full max-w-lg shadow-[0_20px_60px_rgba(239,68,68,0.2)] relative animate-in zoom-in-95 duration-500">
+            <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-10 left-10 text-muted-foreground hover:text-foreground transition-all">
+              <X size={28} />
             </button>
-            <div className="flex flex-col items-center text-center gap-4 pt-2">
-              <div className="h-16 w-16 bg-red-500/10 rounded-full flex items-center justify-center border border-red-500/20 text-red-400">
-                <AlertTriangle size={32} />
+            <div className="flex flex-col items-center text-center gap-6 pt-4">
+              <div className="h-24 w-24 bg-destructive/10 rounded-full flex items-center justify-center border-2 border-destructive/20 text-destructive shadow-inner">
+                <AlertTriangle size={48} className="animate-pulse" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground mt-2">هل أنت متأكد من حذف الحساب؟</h2>
-              <p className="text-slate-400 leading-relaxed">لا يمكن التراجع عن هذه العملية وسيتم حذف جميع بياناتك نهائياً.</p>
+              <div className="space-y-3">
+                <h2 className="text-3xl font-black text-foreground uppercase tracking-tight">هل أنت متأكد تماماً؟</h2>
+                <p className="text-lg text-muted-foreground leading-relaxed max-w-sm">سيؤدي هذا الإجراء إلى حذف جميع مشاريعك ومسرحياتك نهائياً من سيرفراتنا. لا يمكن التراجع عن هذا القرار.</p>
+              </div>
             </div>
 
-            <div className="mt-8 flex gap-3">
-              <Button onClick={handleDeleteAccount} className="flex-1 bg-red-500 hover:bg-red-600 text-foreground font-bold rounded-xl py-6 shadow-lg shadow-red-500/20 text-lg">تأكيد الحذف</Button>
-              <Button onClick={() => setIsDeleteModalOpen(false)} variant="outline" className="flex-1 border-border hover:bg-white/5 rounded-xl py-6 font-semibold bg-[#1a212d] text-lg">إلغاء</Button>
+            <div className="mt-12 flex flex-col sm:flex-row gap-4">
+              <Button 
+                onClick={handleDeleteAccount} 
+                disabled={isDeleting}
+                variant="destructive"
+                className="flex-[2] h-16 text-xl font-black rounded-2xl shadow-lg shadow-destructive/30 hover:shadow-destructive/50 transition-all duration-300 disabled:opacity-50"
+              >
+                {isDeleting ? <Loader2 className="animate-spin" size={24} /> : "نعم، احذف حسابي"}
+              </Button>
+              <Button onClick={() => setIsDeleteModalOpen(false)} disabled={isDeleting} variant="outline" className="flex-1 border-border bg-secondary/50 h-16 text-xl font-bold rounded-2xl hover:bg-background transition-all">إلغاء</Button>
             </div>
           </div>
         </div>

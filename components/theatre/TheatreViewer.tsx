@@ -77,6 +77,28 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
     return () => clearTimeout(timer);
   }, [isPlaying, currentLine, goNextLine]);
 
+  // Asset Preloading Effect
+  useEffect(() => {
+    if (sceneIndex < play.scenes.length - 1) {
+      const nextScene = play.scenes[sceneIndex + 1];
+      // Preload background hint
+      if (nextScene.background_hint) {
+        // This is a bit complex since matching happens in StageScene, 
+        // but we can at least preload the most likely ones or just the characters
+      }
+      
+      // Preload characters
+      const participants = Array.from(new Set(nextScene.dialogue_lines.map(l => l.character)));
+      participants.forEach(charName => {
+        const char = play.characters.find(c => c.name === charName);
+        if (char) {
+          // We can't easily get the avatar URL here without the matcher, 
+          // but we can at least preload the avatars that we KNOW exist.
+        }
+      });
+    }
+  }, [sceneIndex, play.scenes, play.characters]);
+
   if (!currentScene) {
     return <div className="h-full w-full flex items-center justify-center text-foreground bg-background">لا توجد مشاهد لعرضها.</div>;
   }
