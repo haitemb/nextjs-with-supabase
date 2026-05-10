@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { TheatreViewer } from "./theatre/TheatreViewer";
 import { UploadCloud, FileText, Clock, Film, Sparkles, X } from "lucide-react";
 import { Cairo } from "next/font/google";
-import { savePlay, fetchRecentPlays, fetchPlayCount, fetchUsageLimits, decrementUsageLimit, Play } from "@/lib/supabase/db";
+import { savePlay, fetchRecentPlays, fetchPlayCount, fetchUsageLimits, decrementUsageLimit, Play, UsageLimits } from "@/lib/supabase/db";
+import { PremiumModal } from "./premium-modal";
 
 const cairo = Cairo({ subsets: ["arabic"], weight: ["400", "500", "600", "700"] });
 
@@ -22,8 +23,10 @@ export function DashboardClient() {
   // Real data from Supabase
   const [recentPlays, setRecentPlays] = useState<Play[]>([]);
   const [playCount, setPlayCount] = useState<number>(0);
+  const [usageLimits, setUsageLimits] = useState<UsageLimits | null>(null);
   const [remainingGenerations, setRemainingGenerations] = useState<number | null>(null);
   const [dataLoading, setDataLoading] = useState(true);
+  const [isPremiumModalOpen, setIsPremiumModalOpen] = useState(false);
 
   // Fake Progress Bar States
   const [progress, setProgress] = useState(0);
@@ -42,6 +45,7 @@ export function DashboardClient() {
         setRecentPlays(plays);
         setPlayCount(count);
         if (limits) {
+          setUsageLimits(limits);
           setRemainingGenerations(limits.remaining_generations);
         }
       } catch (err) {
@@ -67,8 +71,9 @@ export function DashboardClient() {
       return;
     }
 
+    // New Premium Flow: If quota is zero, show the modal instead of an error message
     if (remainingGenerations !== null && remainingGenerations <= 0) {
-      setError("لقد استهلكت جميع المحاولات المجانية");
+      setIsPremiumModalOpen(true);
       return;
     }
 
@@ -349,7 +354,7 @@ export function DashboardClient() {
         ) : (
           <Button
             onClick={handleGenerate}
-            disabled={loading || (!text.trim() && !file) || (remainingGenerations !== null && remainingGenerations <= 0)}
+            disabled={loading || (!text.trim() && !file)}
             size="lg"
             className="relative overflow-hidden group rounded-2xl px-16 py-8 text-xl font-bold bg-primary text-primary-foreground shadow-[0_10px_40px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_50px_rgba(212,175,55,0.5)] hover:scale-105 active:scale-95 transition-all duration-500 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none"
           >
@@ -433,6 +438,11 @@ export function DashboardClient() {
         )}
       </div>
 
+      <PremiumModal 
+        isOpen={isPremiumModalOpen} 
+        onClose={() => setIsPremiumModalOpen(false)} 
+        limits={usageLimits} 
+      />
     </div>
   );
 }
