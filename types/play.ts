@@ -4,11 +4,20 @@ export interface CharacterDef {
   role?: string;
 }
 
+export interface CharacterInScene {
+  name: string;
+  sprite?: string;
+  position?: "left" | "center" | "right";
+  animation?: "idle" | "entrance" | "exit";
+}
+
 export interface DialogueLine {
   character: string;
   text: string;
   mood?: string;
   action?: string;
+  emotion?: string;
+  animation?: string;
 }
 
 export interface PlayScene {
@@ -17,12 +26,14 @@ export interface PlayScene {
   setting: string;
   background_hint?: string;
   participants?: string[];
+  characters?: CharacterInScene[];
   dialogue_lines: DialogueLine[];
+  music?: string;
 }
 
 export interface PlayStructure {
   title: string;
-  characters: (string | CharacterDef)[]; // Support both legacy and new structures
+  characters: (string | CharacterDef)[];
   scenes: PlayScene[];
 }
 

@@ -6,13 +6,14 @@ export async function extractPlayStructure(text: string) {
   }
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const systemInstruction = `You are a helpful assistant that processes Arabic theatrical plays. 
-Expect raw extracted text from a play. Your task is to output a JSON object representing the structure of the play. 
+  const systemInstruction = `You are a professional cinematic script analyzer specialized in Arabic theatre.
+Expect raw extracted text from a play. Your task is to output a high-fidelity cinematic JSON object representing the structure and visual orchestration of the play.
 Preserve the original Arabic meaning exactly. Do not summarize or translate.
 Respond ONLY with valid JSON.
+
 The JSON should follow this format:
 {
-  "title": "...",
+  "title": "اسم المسرحية",
   "characters": [
     { "name": "...", "estimated_gender": "male|female|unknown", "role": "..." }
   ],
@@ -21,10 +22,18 @@ The JSON should follow this format:
       "scene_number": 1,
       "scene_title": "...",
       "setting": "...",
-      "background_hint": "library|home|street|class|desk",
-      "participants": ["...", "..."],
+      "background_hint": "bedroom|street|school",
+      "characters": [
+        { "name": "...", "position": "left|center|right", "sprite": "neutral|sad" }
+      ],
       "dialogue_lines": [
-        { "character": "...", "text": "...", "mood": "...", "action": "..." }
+        { 
+          "character": "...", 
+          "text": "...", 
+          "emotion": "happy|sad|neutral|surprised", 
+          "action": "...",
+          "animation": "talking|idle"
+        }
       ]
     }
   ]

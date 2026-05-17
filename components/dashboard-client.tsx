@@ -8,6 +8,7 @@ import { UploadCloud, FileText, Clock, Film, Sparkles, X } from "lucide-react";
 import { Cairo } from "next/font/google";
 import { savePlay, fetchRecentPlays, fetchPlayCount, fetchUsageLimits, decrementUsageLimit, Play, UsageLimits } from "@/lib/supabase/db";
 import { PremiumModal } from "./premium-modal";
+import { demoPlay } from "@/lib/demo-play";
 
 const cairo = Cairo({ subsets: ["arabic"], weight: ["400", "500", "600", "700"] });
 
@@ -352,18 +353,29 @@ export function DashboardClient() {
             <p className="text-xs text-muted-foreground font-medium">قد تستغرق هذه العملية بضع ثوانٍ اعتماداً على حجم النص</p>
           </div>
         ) : (
-          <Button
-            onClick={handleGenerate}
-            disabled={loading || (!text.trim() && !file)}
-            size="lg"
-            className="relative overflow-hidden group rounded-2xl px-16 py-8 text-xl font-bold bg-primary text-primary-foreground shadow-[0_10px_40px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_50px_rgba(212,175,55,0.5)] hover:scale-105 active:scale-95 transition-all duration-500 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none"
-          >
-            <div className="absolute inset-0 bg-white/10 -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-in-out"></div>
-            <span className="relative z-10 flex items-center gap-4">
-              توليد المشهد التفاعلي
-              <Sparkles size={24} className="animate-pulse" />
-            </span>
-          </Button>
+          <div className="flex flex-col items-center gap-4 w-full">
+            <Button
+              onClick={handleGenerate}
+              disabled={loading || (!text.trim() && !file)}
+              size="lg"
+              className="relative overflow-hidden group rounded-2xl px-16 py-8 text-xl font-bold bg-primary text-primary-foreground shadow-[0_10px_40px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_50px_rgba(212,175,55,0.5)] hover:scale-105 active:scale-95 transition-all duration-500 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none w-full md:w-auto"
+            >
+              <div className="absolute inset-0 bg-white/10 -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-in-out"></div>
+              <span className="relative z-10 flex items-center gap-4">
+                توليد المشهد التفاعلي
+                <Sparkles size={24} className="animate-pulse" />
+              </span>
+            </Button>
+            
+            <Button
+              variant="ghost"
+              onClick={() => setResult(demoPlay)}
+              className="text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-2xl px-8 h-12 font-medium transition-all flex items-center gap-2"
+            >
+              <Film size={18} className="opacity-70" />
+              أو قم بتجربة العرض التجريبي
+            </Button>
+          </div>
         )}
       </div>
 
