@@ -12,7 +12,7 @@ export const demoPlay: PlayStructure = {
       setting: "غرفة النوم",
       background_hint: "bedroom",
       characters: [
-        { name: "روان", position: "left", sprite: "neutral", animation: "entrance" }
+        { name: "روان", position: "left", sprite: "happy", animation: "entrance" }
       ],
       dialogue_lines: [
         { 
@@ -44,7 +44,7 @@ export const demoPlay: PlayStructure = {
       scene_number: 3,
       scene_title: "المكتبة",
       setting: "المكتبة",
-      background_hint: "school",
+      background_hint: "library",
       characters: [
         { name: "روان", position: "center", sprite: "sad", animation: "idle" }
       ],
@@ -58,7 +58,7 @@ export const demoPlay: PlayStructure = {
         { 
           character: "روان", 
           text: "لحظة! لقد وجدته.", 
-          emotion: "neutral", 
+          emotion: "surprised", 
           animation: "talking" 
         }
       ]

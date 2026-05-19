@@ -1,42 +1,13 @@
 import { PlayStructure, NormalizedPlay, NormalizedCharacter, CharacterDef, CharacterInScene } from "@/types/play";
-
-const backgroundMap: Record<string, string> = {
-  "bedroom": "/assets/backgrounds/bedroom.png",
-  "street": "/assets/backgrounds/street.png",
-  "school": "/assets/backgrounds/school.png",
-  "dormroom": "/assets/backgrounds/bedroom.png",
-  "classroom": "/assets/backgrounds/school.png",
-  "outside": "/assets/backgrounds/street.png",
-};
+import { getBackgroundAsset } from "./theatre/asset-manager";
+import { normalizeCharacters } from "./theatre/timeline-executor";
 
 export function normalizePlay(play: PlayStructure): NormalizedPlay {
-  const characters: NormalizedCharacter[] = play.characters.map((c) => {
-    if (typeof c === "string") {
-      return {
-        name: c,
-        gender: "unknown",
-        role: "character"
-      };
-    }
-    
-    return {
-      name: c.name,
-      gender: c.estimated_gender || "unknown",
-      role: c.role || "character"
-    };
-  });
+  const characters = normalizeCharacters(play.characters);
 
   const scenes = (play.scenes || []).map((scene) => {
-    // 1. Resolve Background
-    let bg = "/assets/backgrounds/bedroom.png"; // fallback
-    const setting = (scene.setting || scene.background_hint || "").toLowerCase();
-    
-    for (const [key, path] of Object.entries(backgroundMap)) {
-      if (setting.includes(key)) {
-        bg = path;
-        break;
-      }
-    }
+    // 1. Resolve Background using centralized Asset Manager
+    const bg = getBackgroundAsset(scene.background_hint || scene.setting);
 
     // 2. Resolve Characters and Positions
     let sceneCharacters = scene.characters || [];

@@ -2,143 +2,218 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { PlayStructure } from "@/types/play";
-import { normalizePlay } from "@/lib/play-normalizer";
 import { StageScene } from "./StageScene";
 import { SceneControls } from "./SceneControls";
 import { DialogueBox } from "./DialogueBox";
 import { motion, AnimatePresence } from "framer-motion";
+import { buildTimeline } from "@/lib/theatre/timeline-executor";
+import { THEATRE_CONFIG } from "@/lib/theatre/theatre-config";
 
 export function TheatreViewer({ playData }: { playData: PlayStructure }) {
-  // Use useMemo to prevent unnecessary normalizations
-  const play = useMemo(() => normalizePlay(playData), [playData]);
+  // 1. Flatten play script into a clean visual step timeline
+  const timeline = useMemo(() => buildTimeline(playData), [playData]);
   
-  const [sceneIndex, setSceneIndex] = useState(0);
-  const [lineIndex, setLineIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const [skipTrigger, setSkipTrigger] = useState(0); // Instantly skip typing to complete text
 
-  const currentScene = play.scenes[sceneIndex];
-  const currentLine = currentScene?.dialogue_lines[lineIndex];
+  const currentStep = timeline.steps[stepIndex];
 
-  const goNextLine = useCallback(() => {
-    if (!currentScene) return;
-
-    if (lineIndex < currentScene.dialogue_lines.length - 1) {
-      setLineIndex((prev) => prev + 1);
-    } else if (sceneIndex < play.scenes.length - 1) {
-      setSceneIndex((prev) => prev + 1);
-      setLineIndex(0);
+  // Dynamic next step handler: instantly completes typing if active, otherwise goes next
+  const goNextStep = useCallback(() => {
+    if (isTyping && isPlaying) {
+      setSkipTrigger((prev) => prev + 1);
     } else {
-      setIsPlaying(false);
+      if (stepIndex < timeline.steps.length - 1) {
+        setStepIndex((prev) => prev + 1);
+      } else {
+        setIsPlaying(false);
+      }
     }
-  }, [currentScene, lineIndex, sceneIndex, play.scenes.length]);
+  }, [isTyping, isPlaying, stepIndex, timeline.steps.length]);
 
-  const goPrevLine = useCallback(() => {
-    if (lineIndex > 0) {
-      setLineIndex((prev) => prev - 1);
-    } else if (sceneIndex > 0) {
-      setSceneIndex((prev) => prev - 1);
-      const prevScene = play.scenes[sceneIndex - 1];
-      setLineIndex(prevScene.dialogue_lines.length - 1);
+  const goPrevStep = useCallback(() => {
+    if (stepIndex > 0) {
+      setStepIndex((prev) => prev - 1);
     }
-  }, [lineIndex, sceneIndex, play.scenes]);
+  }, [stepIndex]);
 
   const goNextScene = useCallback(() => {
-    if (sceneIndex < play.scenes.length - 1) {
-      setSceneIndex((prev) => prev + 1);
-      setLineIndex(0);
+    if (!currentStep) return;
+    const nextSceneStep = timeline.steps.find(
+      (s) => s.sceneIndex === currentStep.sceneIndex + 1 && s.lineIndex === 0
+    );
+    if (nextSceneStep) {
+      setStepIndex(nextSceneStep.stepIndex);
     }
-  }, [sceneIndex, play.scenes.length]);
+  }, [currentStep, timeline.steps]);
 
   const goPrevScene = useCallback(() => {
-    if (sceneIndex > 0) {
-      setSceneIndex((prev) => prev - 1);
-      setLineIndex(0);
+    if (!currentStep) return;
+    const prevSceneStep = timeline.steps.find(
+      (s) => s.sceneIndex === currentStep.sceneIndex - 1 && s.lineIndex === 0
+    );
+    if (prevSceneStep) {
+      setStepIndex(prevSceneStep.stepIndex);
     }
-  }, [sceneIndex]);
+  }, [currentStep, timeline.steps]);
 
-  const replayScene = useCallback(() => {
-    setLineIndex(0);
+  // Robust play-wide Reset Action (stops playback, resets typing, and rewinds index)
+  const resetPlay = useCallback(() => {
+    setStepIndex(0);
+    setIsPlaying(false);
+    setIsTyping(false);
+    setSkipTrigger(0);
   }, []);
 
+  // Robust Play/Start button toggle
   const togglePlay = useCallback(() => {
-    setIsPlaying((prev) => !prev);
-  }, []);
+    setIsPlaying((prev) => {
+      // If we are at the very end of the timeline, reset back to step 0 before playing
+      if (!prev && stepIndex === timeline.steps.length - 1) {
+        setStepIndex(0);
+      }
+      return !prev;
+    });
+  }, [stepIndex, timeline.steps.length]);
 
-  // Autoplay effect
+  // Autoplay timing loop (only runs after dialogue typewriter finishes)
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || isTyping || !currentStep) return;
 
-    const textLength = currentLine?.text.length || 0;
-    const baseDelay = 1800;
-    const timePerChar = 45;
-    const delay = Math.max(2500, Math.min(8000, baseDelay + textLength * timePerChar));
+    const textLength = currentStep.text.length;
+    const baseDelay = THEATRE_CONFIG.dialogue.skipDelayMs;
+    const timePerChar = THEATRE_CONFIG.dialogue.charDelayMultiplierMs;
+    const delay = Math.max(
+      THEATRE_CONFIG.dialogue.minDelayMs,
+      Math.min(THEATRE_CONFIG.dialogue.maxDelayMs, baseDelay + textLength * timePerChar)
+    );
 
     const timer = setTimeout(() => {
-      goNextLine();
+      goNextStep();
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [isPlaying, currentLine, goNextLine]);
+  }, [isPlaying, isTyping, currentStep, goNextStep]);
 
-  if (!currentScene) {
-    return <div className="h-full w-full flex items-center justify-center text-foreground bg-background font-bold">لا توجد مشاهد لعرضها.</div>;
+  if (!currentStep) {
+    return (
+      <div className="h-full w-full flex items-center justify-center text-foreground bg-background font-bold">
+        لا توجد مشاهد لعرضها.
+      </div>
+    );
   }
 
-  const progressPercentage = ((lineIndex + 1) / currentScene.dialogue_lines.length) * 100;
+  // Resolve current active visual scene parameters
+  const currentScene = playData.scenes[currentStep.sceneIndex];
+  const nextScene = playData.scenes[currentStep.sceneIndex + 1];
+
+  // Memoize active visual scene structure to avoid redundant renders of StageScene
+  const activeScene = useMemo(() => {
+    if (!currentScene) return null;
+    return {
+      ...currentScene,
+      characters: currentStep.characters.map((c) => ({
+        name: c.name,
+        sprite: c.emotion,
+        position: c.position,
+        animation: c.animation,
+      })),
+    };
+  }, [currentScene, currentStep.characters]);
+
+  // Memoize active dialogue line structure
+  const currentLineForStage = useMemo(() => {
+    return {
+      character: currentStep.speaker,
+      text: currentStep.text,
+      emotion: currentStep.emotion,
+      action: currentStep.action,
+    };
+  }, [currentStep.speaker, currentStep.text, currentStep.emotion, currentStep.action]);
+
+  // Progress relative to current scene
+  const sceneSteps = useMemo(() => {
+    return timeline.steps.filter((s) => s.sceneIndex === currentStep.sceneIndex);
+  }, [timeline.steps, currentStep.sceneIndex]);
+
+  const currentSceneStepIndex = useMemo(() => {
+    return sceneSteps.findIndex((s) => s.stepIndex === currentStep.stepIndex);
+  }, [sceneSteps, currentStep.stepIndex]);
+
+  const progressPercentage = useMemo(() => {
+    if (sceneSteps.length === 0) return 0;
+    return ((currentSceneStepIndex + 1) / sceneSteps.length) * 100;
+  }, [currentSceneStepIndex, sceneSteps.length]);
 
   return (
     <div className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-black text-foreground">
       
-      {/* 1. Cinematic Ambient Layer */}
+      {/* 1. Ambient Cinematic Vignette / Letterbox overlays */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute -bottom-64 -left-64 w-[800px] h-[800px] bg-primary/10 blur-[200px] rounded-full opacity-40"></div>
-        <div className="absolute -top-64 -right-64 w-[800px] h-[800px] bg-blue-500/10 blur-[200px] rounded-full opacity-20"></div>
+        <div className="absolute -bottom-64 -left-64 w-[800px] h-[800px] bg-primary/5 blur-[200px] rounded-full opacity-20 pointer-events-none"></div>
+        <div className="absolute -top-64 -right-64 w-[800px] h-[800px] bg-blue-500/5 blur-[200px] rounded-full opacity-10 pointer-events-none"></div>
       </div>
 
-      {/* 2. Orchestrated Stage Layer */}
-      <StageScene
-        scene={currentScene}
-        currentLine={currentLine}
-        playCharacters={play.characters}
-      />
+      {/* 2. Orchestrated Staging Render Module */}
+      {activeScene && (
+        <StageScene
+          scene={activeScene}
+          currentLine={currentLineForStage}
+          playCharacters={timeline.characters}
+          nextScene={nextScene}
+        />
+      )}
 
-      {/* 3. Global UI Overlays */}
-      {/* Top Progress Indicator */}
-      <div className="absolute top-28 left-1/2 -translate-x-1/2 w-1/3 z-50 pointer-events-none hidden md:block">
-        <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden backdrop-blur-md border border-white/5 shadow-inner">
+      {/* 3. Global HUD overlays (Progress indicators) */}
+      <div 
+        className="absolute top-28 left-1/2 -translate-x-1/2 w-1/3 pointer-events-none hidden md:block"
+        style={{ zIndex: THEATRE_CONFIG.layering.progressZIndex }}
+      >
+        <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
           <motion.div 
-            className="h-full bg-gradient-to-r from-primary/60 to-primary shadow-[0_0_20px_rgba(212,175,55,0.6)]"
+            className="h-full bg-gradient-to-r from-primary/50 to-primary shadow-[0_0_15px_rgba(212,175,55,0.5)]"
             initial={{ width: 0 }}
             animate={{ width: `${progressPercentage}%` }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
           ></motion.div>
         </div>
-        <div className="flex justify-between mt-3 font-black uppercase tracking-[0.2em] text-[10px] text-primary/60">
-          <span>المشهد {sceneIndex + 1} / {play.scenes.length}</span>
-          <span>{lineIndex + 1} / {currentScene.dialogue_lines.length}</span>
+        <div className="flex justify-between mt-2.5 font-bold uppercase tracking-[0.15em] text-[9px] text-primary/60" dir="rtl">
+          <span>المشهد {currentStep.sceneIndex + 1} / {playData.scenes.length}</span>
+          <span>السطر {currentSceneStepIndex + 1} / {sceneSteps.length}</span>
         </div>
       </div>
 
-      {/* 4. Dialogue & Interaction Layer */}
-      <div className="absolute bottom-0 w-full z-[100] px-4 md:px-12 pb-10 md:pb-16 flex flex-col items-center gap-10">
-        <DialogueBox line={currentLine} />
+      {/* 4. Letterbox Dialogue & Staging Control Panels */}
+      <div className="absolute bottom-0 w-full px-4 md:px-12 pb-8 md:pb-12 flex flex-col items-center gap-6 md:gap-8 z-50">
+        <DialogueBox 
+          line={currentLineForStage} 
+          onNext={goNextStep}
+          onTypingStateChange={setIsTyping}
+          skipTrigger={skipTrigger}
+          isPlaying={isPlaying} // Prop limits typing only when playing
+        />
 
         <SceneControls
-          onNextLine={goNextLine}
-          onPrevLine={goPrevLine}
+          onNextLine={goNextStep}
+          onPrevLine={goPrevStep}
           onNextScene={goNextScene}
           onPrevScene={goPrevScene}
-          onReplayScene={replayScene}
+          onReplayScene={resetPlay} // Full Reset action rewind
           onTogglePlay={togglePlay}
           isPlaying={isPlaying}
-          hasNextLine={lineIndex < currentScene.dialogue_lines.length - 1 || sceneIndex < play.scenes.length - 1}
-          hasPrevLine={lineIndex > 0 || sceneIndex > 0}
-          sceneProgress={{ current: lineIndex + 1, total: currentScene.dialogue_lines.length }}
+          hasNextLine={stepIndex < timeline.steps.length - 1}
+          hasPrevLine={stepIndex > 0}
+          sceneProgress={{ current: currentSceneStepIndex + 1, total: sceneSteps.length }}
         />
       </div>
       
-      {/* 5. Subtle Vignette Over all UI */}
-      <div className="absolute inset-0 z-[60] pointer-events-none shadow-[inset_0_0_150px_rgba(0,0,0,0.5)]"></div>
+      {/* 5. Minimal Vignette shading overlay */}
+      <div 
+        className="absolute inset-0 pointer-events-none shadow-[inset_0_0_100px_rgba(0,0,0,0.65)]"
+        style={{ zIndex: THEATRE_CONFIG.layering.vignetteZIndex }}
+      ></div>
     </div>
   );
 }
