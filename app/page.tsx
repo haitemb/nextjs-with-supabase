@@ -24,8 +24,9 @@ async function HomeContent() {
       <div className="flex-1 w-full flex flex-col items-center relative z-10">
         <nav className="w-full flex justify-center border-b border-border h-20 bg-background/50 backdrop-blur-md">
           <div className="w-full max-w-7xl flex justify-between items-center px-6">
-            <Link href={"/"} className="font-bold text-2xl tracking-widest text-primary">
-              المسرح AI
+            <Link href={"/"} className="flex items-center gap-3 font-bold text-2xl text-primary">
+              <img src="/logo.png" alt="مسرحيتي" className="h-12 w-auto object-contain rounded-xl shadow-[0_0_15px_rgba(212,175,55,0.2)]" />
+              <span>مسرحيتي</span>
             </Link>
             <Suspense>
               <AuthButton />
@@ -35,10 +36,10 @@ async function HomeContent() {
         
         <div className="flex-1 flex flex-col justify-center items-center gap-8 max-w-4xl p-5 text-center mt-20">
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground leading-tight">
-            مستقبل <span className="text-primary">المسرح</span> يبدأ من هنا.
+            مستقبل <span className="text-primary">مسرحيتي</span> يبدأ من هنا.
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-            حوّل نصوصك المسرحية العربية إلى عروض سينمائية تفاعلية في ثوانٍ باستخدام استخراج الذكاء الاصطناعي المتقدم والإخراج الديناميكي.
+            حوّل نصوصك المسرحية العربية إلى عروض سينمائية تفاعلية في ثوانٍ باستخدام استخراج الذكاء الاصطناعي المتقدم والإخراج الديناميكي في تطبيق مسرحيتي.
           </p>
           
           <div className="flex items-center gap-4 mt-8">

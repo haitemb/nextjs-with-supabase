@@ -10,8 +10,13 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "المسرح AI | تحويل النصوص إلى تجارب سينمائية",
-  description: "منصة مبتكرة لتحويل النصوص المسرحية إلى عروض تفاعلية باستخدام الذكاء الاصطناعي",
+  title: "مسرحيتي",
+  description: "منصة مبتكرة لتحويل النصوص المسرحية إلى عروض تفاعلية باستخدام الذكاء الاصطناعي في تطبيق مسرحيتي",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 const geistSans = Geist({

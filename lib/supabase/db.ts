@@ -19,6 +19,7 @@ export interface Play {
   content: string | null;
   generated_json: any;
   created_at: string;
+  is_favorite: boolean;
 }
 
 export interface UsageLimits {
@@ -158,6 +159,55 @@ export async function fetchPlayCount(): Promise<number> {
   }
 
   return count || 0;
+}
+
+export async function fetchPlays(): Promise<Play[]> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const { data, error } = await supabase
+    .from("plays")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("[DB] fetchPlays error:", error.message);
+    return [];
+  }
+
+  return (data as Play[]) || [];
+}
+
+export async function togglePlayFavorite(playId: string, isFavorite: boolean): Promise<boolean> {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("plays")
+    .update({ is_favorite: isFavorite })
+    .eq("id", playId);
+
+  if (error) {
+    console.error("[DB] togglePlayFavorite error:", error.message);
+    return false;
+  }
+
+  return true;
+}
+
+export async function deletePlay(playId: string): Promise<boolean> {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("plays")
+    .delete()
+    .eq("id", playId);
+
+  if (error) {
+    console.error("[DB] deletePlay error:", error.message);
+    return false;
+  }
+
+  return true;
 }
 
 // ============================================

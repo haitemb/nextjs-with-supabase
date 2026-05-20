@@ -7,7 +7,8 @@
 - **Framework**: Next.js 15 (App Router)
 - **Language**: TypeScript
 - **Styling**: TailwindCSS + Vanilla CSS
-- **Database & Auth**: Supabase
+- **Animations**: Framer Motion
+- **Database, Auth & Storage**: Supabase
 - **AI**: Google Gemini AI (via `gemini-service.ts`)
 - **Fonts**: Cairo (subsets: ["arabic"])
 - **Icons**: Lucide React
@@ -41,20 +42,20 @@
 - **`plays`**: `id`, `user_id`, `title`, `content`, `generated_json`, `created_at`.
 
 ## 7. Main Features
-- **Script Upload/Extraction**: Users can input/upload Arabic scripts for AI processing.
-- **Visual Engine**: Interactive rendering of processed scripts.
+- **Script Upload/Extraction Pipeline**: Robust server-side pipeline handling `.txt`, `.docx`, and `.pdf` files with Arabic text validation, OCR fallback, and structured Gemini JSON generation.
+- **Visual Engine**: Interactive cinematic rendering of processed scripts.
 - **Dashboard**: Management of generated plays and usage limits.
-- **Profile Management**: Avatar and name updates.
+- **Profile Management**: Custom Avatar uploads (via Supabase Storage) and name updates.
 
 ## 8. Visual Play Engine Logic
-The engine transforms structured JSON into a cinematic experience:
+The engine transforms structured JSON into an immersive cinematic experience using Framer Motion:
 - **Input**: JSON containing `scenes`, `dialogue`, `characters`, and `settings`.
 - **Rendering**:
-  - `TheatreViewer`: Main container managing state.
-  - `StageScene`: Handles background and character positioning.
-  - `DialogueBox`: Displays spoken text with animations.
+  - `TheatreViewer`: Fullscreen immersive container managing state.
+  - `StageScene`: Cinematic background scaling, character positioning, parallax depth, and magic visual effects.
+  - `DialogueBox`: Glassmorphism panel displaying spoken text with typing animations.
   - `SceneControls`: Navigation and replay.
-- **Assets**: Dynamically matched from `public/assets/backgrounds` and `public/assets/characters`.
+- **Assets & Performance**: Intelligent asset preloading, strategic memoization, and dynamically matched sprites from `public/assets`.
 
 ## 9. Current UI Direction
 - **Style**: Modern, premium "Dark Mode" focus (though supports Light mode).
@@ -68,8 +69,8 @@ The engine transforms structured JSON into a cinematic experience:
 
 ## 11. Theme System
 - Integrated via `next-themes`.
-- CSS variables defined in `globals.css` for easy maintenance.
-- Smooth transitions between modes (Target for optimization).
+- CSS variables defined in `globals.css` for full Light/Dark mode theming.
+- Smooth transitions between modes with unified CSS token design.
 
 ## 12. Important Conventions
 - **Data Fetching**: Use `lib/supabase/db.ts` for database interactions.

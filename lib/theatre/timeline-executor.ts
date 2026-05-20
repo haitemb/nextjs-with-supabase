@@ -20,6 +20,12 @@ export interface PlayStep {
   text: string;
   emotion: string;
   action: string;
+  // Optional Cinematic & Audio parameters
+  cameraEffect?: "zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "float" | "none";
+  dreamEffect?: boolean;
+  music?: string;
+  sfx?: string;
+  ambience?: string;
 }
 
 export interface TimelineTimeline {
@@ -111,6 +117,12 @@ export function buildTimeline(play: PlayStructure): TimelineTimeline {
         text: line.text || "",
         emotion: line.emotion || "neutral",
         action: line.action || "",
+        // Forward cinematic metadata
+        cameraEffect: line.cameraEffect,
+        dreamEffect: line.dreamEffect,
+        music: line.music,
+        sfx: line.sfx,
+        ambience: line.ambience,
       });
 
       stepIndex++;

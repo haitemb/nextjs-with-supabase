@@ -12,6 +12,7 @@ interface SceneControlsProps {
   onPrevScene: () => void;
   onReplayScene: () => void;
   onTogglePlay: () => void;
+  onToggleSceneList?: () => void;
   isPlaying: boolean;
   hasNextLine: boolean;
   hasPrevLine: boolean;
@@ -25,6 +26,7 @@ export function SceneControls({
   onPrevScene,
   onReplayScene,
   onTogglePlay,
+  onToggleSceneList,
   isPlaying,
   hasNextLine,
   hasPrevLine,
@@ -69,6 +71,7 @@ export function SceneControls({
       </div>
 
       <button 
+        onClick={onToggleSceneList}
         className="w-14 h-14 rounded-full bg-card/60 backdrop-blur-xl border border-border/50 flex items-center justify-center text-foreground hover:bg-white/10 transition-all active:scale-90 shadow-lg"
         title="Scenes List"
       >

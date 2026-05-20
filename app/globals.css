@@ -98,3 +98,14 @@
 ::-webkit-scrollbar-thumb {
   @apply bg-muted-foreground/20 rounded-full border-2 border-solid border-background hover:bg-muted-foreground/40 transition-colors;
 }
+
+/* Hide Next.js Dev Indicator/overlays visually */
+#nextjs-portal,
+next-route-announcer,
+[data-nextjs-dialog-overlay],
+[data-nextjs-toast],
+.nextjs-toast-errors-parent,
+.nextjs-static-indicator,
+div[class*="nextjs-static-indicator"] {
+  display: none !important;
+}

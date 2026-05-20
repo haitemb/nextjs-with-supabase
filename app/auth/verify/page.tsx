@@ -64,8 +64,13 @@ function VerifyForm() {
 
   return (
     <div className="flex flex-col gap-8 w-full mx-auto">
-      <div className="text-center mb-2">
-        <h1 className="font-bold text-4xl tracking-widest text-[#D4AF37] mb-3">المسرح AI</h1>
+      <div className="flex flex-col items-center text-center mb-2">
+        <img 
+          src="/logo.png" 
+          alt="مسرحيتي" 
+          className="h-24 w-auto object-contain rounded-2xl mb-4 shadow-xl border border-white/5" 
+        />
+        <h1 className="font-bold text-4xl tracking-widest text-[#D4AF37] mb-3">مسرحيتي</h1>
         <p className="text-slate-400 text-base">منصة لتحويل النصوص المسرحية إلى تجربة تفاعلية</p>
       </div>
 

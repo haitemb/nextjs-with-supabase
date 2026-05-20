@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TheatreViewer } from "./theatre/TheatreViewer";
@@ -153,7 +154,7 @@ export function DashboardClient() {
     }
   };
 
-  // Helper: format relative time in Arabic
+  // Helper: format relative time in Arabic with standard numbers
   const formatRelativeTime = (dateStr: string): string => {
     const now = new Date();
     const date = new Date(dateStr);
@@ -166,7 +167,11 @@ export function DashboardClient() {
     if (diffMins < 60) return `منذ ${diffMins} دقيقة`;
     if (diffHours < 24) return `منذ ${diffHours} ساعة`;
     if (diffDays < 7) return `منذ ${diffDays} يوم`;
-    return date.toLocaleDateString("ar-SA");
+    
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${year}/${month}/${day}`;
   };
 
   if (result) {
@@ -387,9 +392,11 @@ export function DashboardClient() {
             <p className="text-[15px] text-muted-foreground font-medium">استعرض وتابع أعمالك التي قمت بإنشائها مؤخراً</p>
           </div>
           {recentPlays.length > 0 && (
-            <Button variant="outline" className="text-primary border-primary/20 hover:bg-primary hover:text-primary-foreground rounded-2xl px-8 h-12 font-bold transition-all">
-              عرض الكل
-            </Button>
+            <Link href="/plays">
+              <Button variant="outline" className="text-primary border-primary/20 hover:bg-primary hover:text-primary-foreground rounded-2xl px-8 h-12 font-bold transition-all">
+                عرض الكل
+              </Button>
+            </Link>
           )}
         </div>
         

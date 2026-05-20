@@ -36,6 +36,7 @@ export function Navbar() {
 
   const navLinks = [
     { name: "الرئيسية", href: "/dashboard" },
+    { name: "مسرحياتي", href: "/plays" },
     { name: "الأسعار", href: "/pricing" },
     { name: "الملف الشخصي", href: "/profile", mobileOnly: true },
   ];
@@ -48,11 +49,13 @@ export function Navbar() {
       {/* Right side: Logo */}
       <div className="flex items-center gap-4">
         <Link href={"/"} className="group flex items-center gap-3">
-          <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center shadow-[0_0_30px_rgba(212,175,55,0.4)] transition-transform group-hover:rotate-12 group-hover:scale-110">
-             <span className="text-background font-black text-2xl">M</span>
-          </div>
+          <img 
+            src="/logo.png" 
+            alt="logo" 
+            className="h-12 w-auto object-contain rounded-xl shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-transform duration-300 group-hover:scale-110" 
+          />
           <span className="text-2xl md:text-3xl font-black tracking-tight text-foreground antialiased transition-all group-hover:text-primary">
-            المسرح <span className="text-primary group-hover:text-foreground">AI</span>
+            مسرحيتي
           </span>
         </Link>
       </div>

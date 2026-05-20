@@ -1,4 +1,5 @@
 import { Film } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Play } from "@/lib/supabase/db";
@@ -20,9 +21,11 @@ export const RecentPlaysList = React.memo(function RecentPlaysList({
       <div className="flex justify-between items-center px-2">
         <h2 className="text-2xl font-bold text-foreground tracking-tight">المشاريع الأخيرة</h2>
         {recentPlays.length > 0 && (
-          <Button variant="ghost" className="text-[#D4AF37] hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full px-6 font-semibold transition-colors">
-            عرض الكل
-          </Button>
+          <Link href="/plays">
+            <Button variant="ghost" className="text-[#D4AF37] hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full px-6 font-semibold transition-colors">
+              عرض الكل
+            </Button>
+          </Link>
         )}
       </div>
       

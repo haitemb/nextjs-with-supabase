@@ -12,7 +12,7 @@ export function PricingClient() {
   const plans = [
     {
       name: "الخطة المجانية",
-      price: "٠",
+      price: "0",
       period: "للأبد",
       description: "مثالية للمبدعين الجدد لاستكشاف عالم المسرح الرقمي",
       features: [
@@ -28,7 +28,7 @@ export function PricingClient() {
     },
     {
       name: "الخطة الاحترافية",
-      price: "٩.٩٩",
+      price: "9.99",
       period: "شهرياً",
       description: "للمحترفين الذين يبحثون عن إمكانيات غير محدودة",
       features: [
@@ -141,7 +141,7 @@ export function PricingClient() {
 
       {/* Trust Section */}
       <div className="flex flex-col items-center gap-10 mt-10">
-        <h3 className="text-2xl font-bold text-foreground">لماذا تختار "المسرح AI"؟</h3>
+        <h3 className="text-2xl font-bold text-foreground">لماذا تختار "مسرحيتي"؟</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl">
           {[
             { title: "أمان البيانات", desc: "جميع نصوصك وإبداعاتك مشفرة ومحفوظة بأمان تام.", icon: ShieldCheck },

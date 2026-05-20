@@ -7,6 +7,12 @@ export function getBackgroundAsset(setting: string = ""): string {
   const normalizedSetting = setting.toLowerCase().trim();
   const base = THEATRE_CONFIG.assets.backgroundBaseUrl;
 
+  if (normalizedSetting.includes("arab-bedroom") || normalizedSetting.includes("arab_bedroom")) {
+    return `${base}arab-bedroom.png`;
+  }
+  if (normalizedSetting.includes("dreamy") || normalizedSetting.includes("حلم") || normalizedSetting.includes("خيال")) {
+    return `${base}Dreamy.png`;
+  }
   if (normalizedSetting.includes("bedroom") || normalizedSetting.includes("dorm") || normalizedSetting.includes("غرفة")) {
     return `${base}bedroom.png`;
   }
@@ -30,7 +36,34 @@ export function getBackgroundAsset(setting: string = ""): string {
  * Resolves the character emotion sprite path with dynamic fallbacks
  */
 export function getCharacterSprite(name: string, emotion: string = "neutral", isTalking: boolean = false, isBlinking: boolean = false): string {
-  const charFolder = "blond-girl"; // Currently we have blond-girl as the main high-fidelity set
+  const normalizedName = name.toLowerCase().trim();
+
+  // 1. Arab Girl (Rawan)
+  if (normalizedName.includes("روان") || normalizedName.includes("rawan")) {
+    const arabBase = `${THEATRE_CONFIG.assets.characterBaseUrl}arab-girl/`;
+    const normEmotion = emotion.toLowerCase().trim();
+    if (isTalking) {
+      return `${arabBase}arab-Happy-Talking.png`;
+    }
+    if (normEmotion.includes("sad") || normEmotion.includes("حزين")) {
+      return `${arabBase}arab-Sad.png`;
+    }
+    if (normEmotion.includes("think") || normEmotion.includes("تفكير") || normEmotion.includes("thinking") || normEmotion.includes("تفكر")) {
+      return `${arabBase}arab-Thinking.png`;
+    }
+    if (normEmotion.includes("happy") || normEmotion.includes("سعيد") || normEmotion.includes("talking")) {
+      return `${arabBase}arab-Happy-Talking.png`;
+    }
+    return `${arabBase}arab-Neutral.png`;
+  }
+
+  // 2. Wall Clock character
+  if (normalizedName.includes("clock") || normalizedName.includes("ساعة") || normalizedName.includes("المنبه")) {
+    return `${THEATRE_CONFIG.assets.characterBaseUrl}clock/Clock.png`;
+  }
+
+  // 3. Fallback set (blond-girl)
+  const charFolder = "blond-girl"; 
   const base = `${THEATRE_CONFIG.assets.characterBaseUrl}${charFolder}/`;
   const emotions = THEATRE_CONFIG.assets.emotions;
 

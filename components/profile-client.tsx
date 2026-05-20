@@ -24,7 +24,7 @@ export function ProfileClient({ initialUser, initialName, initialAvatar }: { ini
   // User state
   const [name, setName] = useState(initialName);
   const [email] = useState(initialUser.email || "");
-  const [avatarUrl, setAvatarUrl] = useState(getAvatarDisplayUrl(initialAvatar) || null);
+  const [avatarUrl, setAvatarUrl] = useState(getAvatarDisplayUrl(initialAvatar || null) || null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 

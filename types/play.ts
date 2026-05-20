@@ -18,6 +18,12 @@ export interface DialogueLine {
   action?: string;
   emotion?: string;
   animation?: string;
+  // Optional premium cinematic & future audio support
+  cameraEffect?: "zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "float" | "none";
+  dreamEffect?: boolean;
+  music?: string;
+  sfx?: string;
+  ambience?: string;
 }
 
 export interface PlayScene {

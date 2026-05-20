@@ -5,6 +5,7 @@ import { PlayStructure } from "@/types/play";
 import { StageScene } from "./StageScene";
 import { SceneControls } from "./SceneControls";
 import { DialogueBox } from "./DialogueBox";
+import { SceneListPanel } from "./SceneListPanel";
 import { motion, AnimatePresence } from "framer-motion";
 import { buildTimeline } from "@/lib/theatre/timeline-executor";
 import { THEATRE_CONFIG } from "@/lib/theatre/theatre-config";
@@ -17,6 +18,7 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [skipTrigger, setSkipTrigger] = useState(0); // Instantly skip typing to complete text
+  const [isSceneListOpen, setIsSceneListOpen] = useState(false);
 
   const currentStep = timeline.steps[stepIndex];
 
@@ -58,6 +60,19 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
       setStepIndex(prevSceneStep.stepIndex);
     }
   }, [currentStep, timeline.steps]);
+
+  // Jump to specific scene (resets typing timers and states cleanly)
+  const jumpToScene = useCallback((sceneIdx: number) => {
+    const targetStep = timeline.steps.find(
+      (s) => s.sceneIndex === sceneIdx && s.lineIndex === 0
+    );
+    if (targetStep) {
+      setStepIndex(targetStep.stepIndex);
+      setIsTyping(false);
+      setSkipTrigger(0);
+      setIsPlaying(false); // Let the client pause and explore the newly loaded scene
+    }
+  }, [timeline.steps]);
 
   // Robust play-wide Reset Action (stops playback, resets typing, and rewinds index)
   const resetPlay = useCallback(() => {
@@ -130,8 +145,23 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
       text: currentStep.text,
       emotion: currentStep.emotion,
       action: currentStep.action,
+      cameraEffect: currentStep.cameraEffect,
+      dreamEffect: currentStep.dreamEffect,
+      music: currentStep.music,
+      sfx: currentStep.sfx,
+      ambience: currentStep.ambience,
     };
-  }, [currentStep.speaker, currentStep.text, currentStep.emotion, currentStep.action]);
+  }, [
+    currentStep.speaker,
+    currentStep.text,
+    currentStep.emotion,
+    currentStep.action,
+    currentStep.cameraEffect,
+    currentStep.dreamEffect,
+    currentStep.music,
+    currentStep.sfx,
+    currentStep.ambience
+  ]);
 
   // Progress relative to current scene
   const sceneSteps = useMemo(() => {
@@ -202,6 +232,7 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
           onPrevScene={goPrevScene}
           onReplayScene={resetPlay} // Full Reset action rewind
           onTogglePlay={togglePlay}
+          onToggleSceneList={() => setIsSceneListOpen((prev) => !prev)}
           isPlaying={isPlaying}
           hasNextLine={stepIndex < timeline.steps.length - 1}
           hasPrevLine={stepIndex > 0}
@@ -209,7 +240,16 @@ export function TheatreViewer({ playData }: { playData: PlayStructure }) {
         />
       </div>
       
-      {/* 5. Minimal Vignette shading overlay */}
+      {/* 5. Collapsible Side Panel for Scene Navigation */}
+      <SceneListPanel
+        isOpen={isSceneListOpen}
+        onClose={() => setIsSceneListOpen(false)}
+        scenes={playData.scenes}
+        currentSceneIndex={currentStep.sceneIndex}
+        onJumpToScene={jumpToScene}
+      />
+      
+      {/* 6. Minimal Vignette shading overlay */}
       <div 
         className="absolute inset-0 pointer-events-none shadow-[inset_0_0_100px_rgba(0,0,0,0.65)]"
         style={{ zIndex: THEATRE_CONFIG.layering.vignetteZIndex }}

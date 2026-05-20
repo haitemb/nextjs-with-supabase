@@ -46,8 +46,13 @@ export function LoginForm({
 
   return (
     <div className={cn(`flex flex-col gap-8 w-full mx-auto ${cairo.className}`, className)} {...props} dir="rtl">
-      <div className="text-center mb-2">
-        <h1 className="font-bold text-4xl tracking-widest text-[#D4AF37] mb-3">المسرح AI</h1>
+      <div className="flex flex-col items-center text-center mb-2">
+        <img 
+          src="/logo.png" 
+          alt="مسرحيتي" 
+          className="h-24 w-auto object-contain rounded-2xl mb-4 shadow-xl border border-white/5" 
+        />
+        <h1 className="font-bold text-4xl tracking-widest text-[#D4AF37] mb-3">مسرحيتي</h1>
         <p className="text-slate-400 text-base">منصة لتحويل النصوص المسرحية إلى تجربة تفاعلية</p>
       </div>
 
@@ -64,7 +69,7 @@ export function LoginForm({
         <form onSubmit={handleLogin}>
           <div className="flex flex-col gap-6">
             <div className="grid gap-3">
-              <Label htmlFor="email" className="text-slate-300 text-sm font-semibold">البريد الإلكتروني</Label>
+              <Label htmlFor="email" className="text-foreground dark:text-slate-300 text-sm font-semibold">البريد الإلكتروني</Label>
               <Input
                 id="email"
                 type="email"
@@ -72,14 +77,14 @@ export function LoginForm({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-[#1a212d] border-border focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-foreground text-left px-4 placeholder:text-slate-600 transition-all"
+                className="bg-background dark:bg-[#1a212d] border-border focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-foreground text-left px-4 placeholder:text-slate-400 dark:placeholder:text-slate-600 transition-all"
                 dir="ltr"
               />
             </div>
 
             <div className="grid gap-3">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-slate-300 text-sm font-semibold">كلمة المرور</Label>
+                <Label htmlFor="password" className="text-foreground dark:text-slate-300 text-sm font-semibold">كلمة المرور</Label>
                 <Link
                   href="/auth/forgot-password"
                   className="text-sm text-[#D4AF37] hover:text-[#B8860B] transition-colors font-medium"
@@ -94,7 +99,7 @@ export function LoginForm({
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="bg-[#1a212d] border-border focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-foreground text-left px-4 placeholder:text-slate-600 transition-all"
+                className="bg-background dark:bg-[#1a212d] border-border focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] h-14 rounded-xl text-foreground text-left px-4 placeholder:text-slate-400 dark:placeholder:text-slate-600 transition-all"
                 dir="ltr"
               />
             </div>
