@@ -1,35 +1,35 @@
 import { THEATRE_CONFIG } from "./theatre-config";
+import { assets } from "@/lib/assets";
 
 /**
  * Resolves the clean background path based on settings/hints
  */
 export function getBackgroundAsset(setting: string = ""): string {
   const normalizedSetting = setting.toLowerCase().trim();
-  const base = THEATRE_CONFIG.assets.backgroundBaseUrl;
 
   if (normalizedSetting.includes("arab-bedroom") || normalizedSetting.includes("arab_bedroom")) {
-    return `${base}arab-bedroom.png`;
+    return assets.backgrounds.arabBedroom;
   }
   if (normalizedSetting.includes("dreamy") || normalizedSetting.includes("حلم") || normalizedSetting.includes("خيال")) {
-    return `${base}Dreamy.png`;
+    return assets.backgrounds.dreamy;
   }
   if (normalizedSetting.includes("bedroom") || normalizedSetting.includes("dorm") || normalizedSetting.includes("غرفة")) {
-    return `${base}bedroom.png`;
+    return assets.backgrounds.bedroom;
   }
   if (normalizedSetting.includes("street") || normalizedSetting.includes("road") || normalizedSetting.includes("شارع")) {
-    return `${base}street.png`;
+    return assets.backgrounds.street;
   }
   if (normalizedSetting.includes("library") || normalizedSetting.includes("مكتبة")) {
-    return `${base}library.png`;
+    return assets.backgrounds.library;
   }
   if (normalizedSetting.includes("class") || normalizedSetting.includes("school") || normalizedSetting.includes("مدرسة") || normalizedSetting.includes("صف")) {
-    return `${base}classroom.png`;
+    return assets.backgrounds.classroom;
   }
   if (normalizedSetting.includes("cafe") || normalizedSetting.includes("مقاهي") || normalizedSetting.includes("مقهى")) {
-    return `${base}cafe.png`;
+    return assets.backgrounds.cafe;
   }
 
-  return `${base}${THEATRE_CONFIG.assets.fallbackBackground}`;
+  return assets.backgrounds.bedroom;
 }
 
 /**
@@ -40,61 +40,56 @@ export function getCharacterSprite(name: string, emotion: string = "neutral", is
 
   // 1. Arab Girl (Rawan)
   if (normalizedName.includes("روان") || normalizedName.includes("rawan")) {
-    const arabBase = `${THEATRE_CONFIG.assets.characterBaseUrl}arab-girl/`;
     const normEmotion = emotion.toLowerCase().trim();
     if (isTalking) {
-      return `${arabBase}arab-Happy-Talking.png`;
+      return assets.characters.arabGirl.happyTalking;
     }
     if (normEmotion.includes("sad") || normEmotion.includes("حزين")) {
-      return `${arabBase}arab-Sad.png`;
+      return assets.characters.arabGirl.sad;
     }
     if (normEmotion.includes("think") || normEmotion.includes("تفكير") || normEmotion.includes("thinking") || normEmotion.includes("تفكر")) {
-      return `${arabBase}arab-Thinking.png`;
+      return assets.characters.arabGirl.thinking;
     }
     if (normEmotion.includes("happy") || normEmotion.includes("سعيد") || normEmotion.includes("talking")) {
-      return `${arabBase}arab-Happy-Talking.png`;
+      return assets.characters.arabGirl.happyTalking;
     }
-    return `${arabBase}arab-Neutral.png`;
+    return assets.characters.arabGirl.neutral;
   }
 
   // 2. Wall Clock character
   if (normalizedName.includes("clock") || normalizedName.includes("ساعة") || normalizedName.includes("المنبه")) {
-    return `${THEATRE_CONFIG.assets.characterBaseUrl}clock/Clock.png`;
+    return assets.characters.clock.default;
   }
 
   // 3. Fallback set (blond-girl)
-  const charFolder = "blond-girl"; 
-  const base = `${THEATRE_CONFIG.assets.characterBaseUrl}${charFolder}/`;
-  const emotions = THEATRE_CONFIG.assets.emotions;
-
-  const normalizedEmotion = emotion.toLowerCase().trim();
-  const isSad = normalizedEmotion.includes("sad") || normalizedEmotion.includes("حزين");
+  const normEmotion = emotion.toLowerCase().trim();
+  const isSad = normEmotion.includes("sad") || normEmotion.includes("حزين");
 
   // Determine Sprite filename based on state
   if (isBlinking && !isTalking) {
-    return `${base}${emotions.closedeyes}`;
+    return assets.characters.blondGirl.closedEyes;
   }
 
   if (isTalking) {
     if (isSad) {
-      return `${base}sad_talking.png`;
+      return assets.characters.blondGirl.sadTalking;
     }
-    return `${base}${emotions.talking}`;
+    return assets.characters.blondGirl.talking;
   }
 
   // Pure emotion state mappings
-  if (normalizedEmotion.includes("sad") || normalizedEmotion.includes("حزين")) {
-    return `${base}${emotions.sad}`;
+  if (normEmotion.includes("sad") || normEmotion.includes("حزين")) {
+    return assets.characters.blondGirl.sad;
   }
-  if (normalizedEmotion.includes("surprised") || normalizedEmotion.includes("مندهش") || normalizedEmotion.includes("تفاجأ")) {
-    return `${base}${emotions.surprised}`;
+  if (normEmotion.includes("surprised") || normEmotion.includes("مندهش") || normEmotion.includes("تفاجأ")) {
+    return assets.characters.blondGirl.surprised;
   }
-  if (normalizedEmotion.includes("happy") || normalizedEmotion.includes("سعيد")) {
-    return `${base}${emotions.happy}`;
+  if (normEmotion.includes("happy") || normEmotion.includes("سعيد")) {
+    return assets.characters.blondGirl.happy;
   }
 
   // Fallback to neutral
-  return `${base}${THEATRE_CONFIG.assets.fallbackCharacterSprite}`;
+  return assets.characters.blondGirl.neutral;
 }
 
 /**

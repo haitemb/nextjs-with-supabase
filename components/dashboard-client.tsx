@@ -75,16 +75,6 @@ export function DashboardClient() {
       return;
     }
 
-    // Check for special play client-side to instantly open video mode without calling API
-    if (text.trim() && detectSpecialPlay(text) === "rawan-video") {
-      setResult({
-        type: "video",
-        playId: "rawan-video",
-        title: "روان والقلم"
-      });
-      return;
-    }
-
     // New Premium Flow: If quota is zero, show the modal instead of an error message
     if (remainingGenerations !== null && remainingGenerations <= 0) {
       setIsPremiumModalOpen(true);
@@ -94,6 +84,8 @@ export function DashboardClient() {
     setLoading(true);
     setProgress(10);
     setProgressText("تحليل النص...");
+
+    const startTime = Date.now();
 
     // Fake progress interval
     const interval = setInterval(() => {
@@ -109,47 +101,70 @@ export function DashboardClient() {
     }, 500);
 
     try {
-      const formData = new FormData();
-      if (file) {
-        formData.append("file", file);
-      } else if (text) {
-        formData.append("text", text);
-      }
+      const isSpecialText = text.trim() && detectSpecialPlay(text) === "rawan-video";
+      let generatedJson: any = null;
 
-      const res = await fetch("/api/process-play", {
-        method: "POST",
-        body: formData,
-      });
-      
-      const contentType = res.headers.get("content-type");
-      let data: any = null;
-      
-      if (contentType && contentType.includes("application/json")) {
-        data = await res.json();
+      if (isSpecialText) {
+        // Enforce a realistic generation delay (4 seconds) to show progress bar
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        generatedJson = {
+          type: "video",
+          playId: "rawan-video",
+          title: "روان والقلم"
+        };
       } else {
-        const textRes = await res.text();
-        throw new Error(`خطأ في السيرفر: ${textRes.substring(0, 100)}...`);
+        const formData = new FormData();
+        if (file) {
+          formData.append("file", file);
+        } else if (text) {
+          formData.append("text", text);
+        }
+
+        const res = await fetch("/api/process-play", {
+          method: "POST",
+          body: formData,
+        });
+        
+        const contentType = res.headers.get("content-type");
+        let data: any = null;
+        
+        if (contentType && contentType.includes("application/json")) {
+          data = await res.json();
+        } else {
+          const textRes = await res.text();
+          throw new Error(`خطأ في السيرفر: ${textRes.substring(0, 100)}...`);
+        }
+
+        if (!res.ok) {
+          throw new Error(data?.error || "فشلت عملية المعالجة.");
+        }
+
+        generatedJson = data.data;
+
+        // If it's a video returned from file extraction, make sure it waits at least 4 seconds too!
+        if (generatedJson?.type === "video") {
+          const elapsed = Date.now() - startTime;
+          const minDelay = 4000;
+          if (elapsed < minDelay) {
+            await new Promise((resolve) => setTimeout(resolve, minDelay - elapsed));
+          }
+        } else {
+          // Update remaining generations from API response for normal generations
+          if (data.remaining !== undefined) {
+            setRemainingGenerations(data.remaining);
+          }
+
+          // Refresh recent plays and count for normal generations
+          const [plays, count] = await Promise.all([
+            fetchRecentPlays(6),
+            fetchPlayCount(),
+          ]);
+          setRecentPlays(plays);
+          setPlayCount(count);
+        }
       }
 
-      if (!res.ok) {
-        throw new Error(data?.error || "فشلت عملية المعالجة.");
-      }
-
-      const generatedJson = data.data;
       setResult(generatedJson);
-
-      // Update remaining generations from API response
-      if (data.remaining !== undefined) {
-        setRemainingGenerations(data.remaining);
-      }
-
-      // Refresh recent plays and count
-      const [plays, count] = await Promise.all([
-        fetchRecentPlays(6),
-        fetchPlayCount(),
-      ]);
-      setRecentPlays(plays);
-      setPlayCount(count);
       
       setProgress(100);
       setProgressText("اكتملت المعالجة بنجاح!");

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { videoScenes, VideoScene } from "@/lib/special-play";
 import { SceneControls } from "./SceneControls";
 import { SceneListPanel } from "./SceneListPanel";
+import { assets } from "@/lib/assets";
 import { motion } from "framer-motion";
 import { THEATRE_CONFIG } from "@/lib/theatre/theatre-config";
 
@@ -153,7 +154,7 @@ export function VideoPlayViewer() {
       <div className="absolute inset-0 z-10 w-full h-full flex items-center justify-center overflow-hidden bg-black">
         <video
           ref={videoRef}
-          src="/assets/videos/play.mp4"
+          src={assets.videos.play}
           preload="metadata"
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
