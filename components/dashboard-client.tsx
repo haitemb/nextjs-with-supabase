@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TheatreViewer } from "./theatre/TheatreViewer";
+import { VideoPlayViewer } from "./theatre/VideoPlayViewer";
+import { detectSpecialPlay } from "@/lib/special-play";
 import { UploadCloud, FileText, Clock, Film, Sparkles, X } from "lucide-react";
 import { Cairo } from "next/font/google";
 import { savePlay, fetchRecentPlays, fetchPlayCount, fetchUsageLimits, decrementUsageLimit, Play, UsageLimits } from "@/lib/supabase/db";
@@ -70,6 +72,16 @@ export function DashboardClient() {
 
     if (!text.trim() && !file) {
       setError("الرجاء إدخال نص أو رفع ملف.");
+      return;
+    }
+
+    // Check for special play client-side to instantly open video mode without calling API
+    if (text.trim() && detectSpecialPlay(text) === "rawan-video") {
+      setResult({
+        type: "video",
+        playId: "rawan-video",
+        title: "روان والقلم"
+      });
       return;
     }
 
@@ -175,24 +187,29 @@ export function DashboardClient() {
   };
 
   if (result) {
+    const isVideo = result.type === "video";
     return (
       <div className={`fixed inset-0 z-[110] bg-background ${cairo.className}`} dir="rtl">
         <div className="absolute top-6 left-6 z-[120] flex gap-3">
-          <Button variant="outline" onClick={() => setShowJson(!showJson)} className="rounded-full bg-black/50 border-border backdrop-blur hover:bg-white/10 text-foreground">
-            {showJson ? "إخفاء JSON" : "عرض JSON"}
-          </Button>
+          {!isVideo && (
+            <Button variant="outline" onClick={() => setShowJson(!showJson)} className="rounded-full bg-black/50 border-border backdrop-blur hover:bg-white/10 text-foreground">
+              {showJson ? "إخفاء JSON" : "عرض JSON"}
+            </Button>
+          )}
           <Button onClick={() => setResult(null)} className="rounded-full bg-red-500/20 text-red-100 hover:bg-red-500/40 border border-red-500/30 backdrop-blur">
             إغلاق المسرح
           </Button>
         </div>
 
-        {showJson ? (
+        {showJson && !isVideo ? (
           <div className="p-6 bg-[#1a212d] border border-border rounded-2xl shadow-sm h-full w-full max-w-5xl mx-auto overflow-auto pt-24" dir="ltr">
             <h3 className="font-semibold text-lg mb-4 text-[#D4AF37] text-right" dir="rtl">نتيجة الاستخراج:</h3>
             <pre className="text-sm whitespace-pre-wrap text-slate-300">
               {JSON.stringify(result, null, 2)}
             </pre>
           </div>
+        ) : isVideo ? (
+          <VideoPlayViewer />
         ) : (
           <TheatreViewer playData={result} />
         )}

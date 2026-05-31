@@ -5,6 +5,7 @@ import { runOcrFallback } from "@/lib/ocr-fallback";
 import { extractPlayStructure } from "@/lib/gemini-service";
 import { createClient } from "@/lib/supabase/server";
 import { savePlayQuery, decrementUsageLimitQuery } from "@/lib/supabase/queries";
+import { detectSpecialPlay } from "@/lib/special-play";
 
 export async function POST(request: Request) {
   try {
@@ -78,6 +79,20 @@ export async function POST(request: Request) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Check for special play before Gemini API call
+    const specialPlayType = detectSpecialPlay(extractedString);
+    if (specialPlayType === "rawan-video") {
+      console.log("[API] Special play detected (rawan-video). Bypassing Gemini API and saving.");
+      return NextResponse.json({ 
+        data: {
+          type: "video",
+          playId: "rawan-video",
+          title: "روان والقلم"
+        },
+        playId: "rawan-video"
+      });
     }
 
     // Gemini
