@@ -9,6 +9,7 @@ import { Cairo } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { fetchPlays, togglePlayFavorite, deletePlay, Play as PlayType } from "@/lib/supabase/db";
 import { TheatreViewer } from "./theatre/TheatreViewer";
+import { VideoPlayViewer } from "./theatre/VideoPlayViewer";
 import { motion, AnimatePresence } from "framer-motion";
 
 const cairo = Cairo({ subsets: ["arabic"], weight: ["400", "500", "600", "700"] });
@@ -181,7 +182,11 @@ export function PlaysClient() {
             إغلاق المسرح
           </Button>
         </div>
-        <TheatreViewer playData={activePlayJson} />
+        {activePlayJson.type === "video" ? (
+          <VideoPlayViewer />
+        ) : (
+          <TheatreViewer playData={activePlayJson} />
+        )}
       </div>
     );
   }

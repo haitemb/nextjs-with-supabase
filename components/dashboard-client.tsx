@@ -6,10 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TheatreViewer } from "./theatre/TheatreViewer";
 import { VideoPlayViewer } from "./theatre/VideoPlayViewer";
-import { detectSpecialPlay } from "@/lib/special-play";
 import { UploadCloud, FileText, Clock, Film, Sparkles, X } from "lucide-react";
 import { Cairo } from "next/font/google";
-import { savePlay, fetchRecentPlays, fetchPlayCount, fetchUsageLimits, decrementUsageLimit, Play, UsageLimits } from "@/lib/supabase/db";
+import { fetchRecentPlays, fetchPlayCount, fetchUsageLimits, Play, UsageLimits } from "@/lib/supabase/db";
 import { PremiumModal } from "./premium-modal";
 import { demoPlay } from "@/lib/demo-play";
 
@@ -64,7 +63,7 @@ export function DashboardClient() {
   const handleGenerate = async () => {
     setError(null);
     setResult(null);
-    
+
     if (text && file) {
       setError("الرجاء توفير إما نص أو ملف، وليس كليهما.");
       return;
@@ -75,7 +74,7 @@ export function DashboardClient() {
       return;
     }
 
-    // New Premium Flow: If quota is zero, show the modal instead of an error message
+    // Show premium modal if quota is zero
     if (remainingGenerations !== null && remainingGenerations <= 0) {
       setIsPremiumModalOpen(true);
       return;
@@ -85,90 +84,64 @@ export function DashboardClient() {
     setProgress(10);
     setProgressText("تحليل النص...");
 
-    const startTime = Date.now();
-
     // Fake progress interval
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 90) return prev;
         const newProgress = prev + Math.random() * 5;
-        
         if (newProgress > 30 && prev <= 30) setProgressText("إنشاء المشاهد...");
         if (newProgress > 60 && prev <= 60) setProgressText("تجهيز العرض...");
-        
         return newProgress;
       });
     }, 500);
 
     try {
-      const isSpecialText = text.trim() && detectSpecialPlay(text) === "rawan-video";
-      let generatedJson: any = null;
-
-      if (isSpecialText) {
-        // Enforce a realistic generation delay (4 seconds) to show progress bar
-        await new Promise((resolve) => setTimeout(resolve, 4000));
-        generatedJson = {
-          type: "video",
-          playId: "rawan-video",
-          title: "روان والقلم"
-        };
+      // Always go through the API — it handles special plays, saving, and usage decrement
+      const formData = new FormData();
+      if (file) {
+        formData.append("file", file);
       } else {
-        const formData = new FormData();
-        if (file) {
-          formData.append("file", file);
-        } else if (text) {
-          formData.append("text", text);
-        }
-
-        const res = await fetch("/api/process-play", {
-          method: "POST",
-          body: formData,
-        });
-        
-        const contentType = res.headers.get("content-type");
-        let data: any = null;
-        
-        if (contentType && contentType.includes("application/json")) {
-          data = await res.json();
-        } else {
-          const textRes = await res.text();
-          throw new Error(`خطأ في السيرفر: ${textRes.substring(0, 100)}...`);
-        }
-
-        if (!res.ok) {
-          throw new Error(data?.error || "فشلت عملية المعالجة.");
-        }
-
-        generatedJson = data.data;
-
-        // If it's a video returned from file extraction, make sure it waits at least 4 seconds too!
-        if (generatedJson?.type === "video") {
-          const elapsed = Date.now() - startTime;
-          const minDelay = 4000;
-          if (elapsed < minDelay) {
-            await new Promise((resolve) => setTimeout(resolve, minDelay - elapsed));
-          }
-        } else {
-          // Update remaining generations from API response for normal generations
-          if (data.remaining !== undefined) {
-            setRemainingGenerations(data.remaining);
-          }
-
-          // Refresh recent plays and count for normal generations
-          const [plays, count] = await Promise.all([
-            fetchRecentPlays(6),
-            fetchPlayCount(),
-          ]);
-          setRecentPlays(plays);
-          setPlayCount(count);
-        }
+        formData.append("text", text);
       }
 
+      const res = await fetch("/api/process-play", {
+        method: "POST",
+        body: formData,
+      });
+
+      const contentType = res.headers.get("content-type");
+      let data: any = null;
+
+      if (contentType && contentType.includes("application/json")) {
+        data = await res.json();
+      } else {
+        const textRes = await res.text();
+        throw new Error(`خطأ في السيرفر: ${textRes.substring(0, 100)}...`);
+      }
+
+      if (!res.ok) {
+        throw new Error(data?.error || "فشلت عملية المعالجة.");
+      }
+
+      const generatedJson = data.data;
+
+      // Update remaining generations from API response
+      if (data.remaining !== undefined) {
+        setRemainingGenerations(data.remaining);
+      }
+
+      // Refresh recent plays and count
+      const [plays, count] = await Promise.all([
+        fetchRecentPlays(6),
+        fetchPlayCount(),
+      ]);
+      setRecentPlays(plays);
+      setPlayCount(count);
+
       setResult(generatedJson);
-      
       setProgress(100);
       setProgressText("اكتملت المعالجة بنجاح!");
-      
+
     } catch (err: any) {
       setError(err.message || "حدث خطأ غير متوقع.");
     } finally {
@@ -181,7 +154,7 @@ export function DashboardClient() {
     }
   };
 
-  // Helper: format relative time in Arabic with standard numbers
+  // Helper: format relative time in Arabic
   const formatRelativeTime = (dateStr: string): string => {
     const now = new Date();
     const date = new Date(dateStr);
@@ -194,9 +167,9 @@ export function DashboardClient() {
     if (diffMins < 60) return `منذ ${diffMins} دقيقة`;
     if (diffHours < 24) return `منذ ${diffHours} ساعة`;
     if (diffDays < 7) return `منذ ${diffDays} يوم`;
-    
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
+
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
     const year = date.getFullYear();
     return `${year}/${month}/${day}`;
   };
@@ -207,11 +180,18 @@ export function DashboardClient() {
       <div className={`fixed inset-0 z-[110] bg-background ${cairo.className}`} dir="rtl">
         <div className="absolute top-6 left-6 z-[120] flex gap-3">
           {!isVideo && (
-            <Button variant="outline" onClick={() => setShowJson(!showJson)} className="rounded-full bg-black/50 border-border backdrop-blur hover:bg-white/10 text-foreground">
+            <Button
+              variant="outline"
+              onClick={() => setShowJson(!showJson)}
+              className="rounded-full bg-black/50 border-border backdrop-blur hover:bg-white/10 text-foreground"
+            >
               {showJson ? "إخفاء JSON" : "عرض JSON"}
             </Button>
           )}
-          <Button onClick={() => setResult(null)} className="rounded-full bg-red-500/20 text-red-100 hover:bg-red-500/40 border border-red-500/30 backdrop-blur">
+          <Button
+            onClick={() => setResult(null)}
+            className="rounded-full bg-red-500/20 text-red-100 hover:bg-red-500/40 border border-red-500/30 backdrop-blur"
+          >
             إغلاق المسرح
           </Button>
         </div>
@@ -234,38 +214,38 @@ export function DashboardClient() {
 
   return (
     <div className={`flex flex-col gap-14 w-full ${cairo.className}`}>
-      
+
       {/* Welcome Section */}
       <div className="flex flex-col gap-2 relative">
         <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 blur-[80px] rounded-full pointer-events-none"></div>
         <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">ابدأ مشروعك الجديد</h1>
         <p className="text-lg text-muted-foreground font-medium">قم بتحويل نص مسرحي إلى تجربة تفاعلية سينمائية</p>
       </div>
-      
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { 
-            val: playCount, 
-            label: "إجمالي العروض", 
-            icon: Film, 
+          {
+            val: playCount,
+            label: "إجمالي العروض",
+            icon: Film,
             color: "bg-primary/10 text-primary border-primary/20",
-            loading: dataLoading 
+            loading: dataLoading,
           },
-          { 
-            val: recentPlays.length > 0 ? formatRelativeTime(recentPlays[0].created_at) : "لا يوجد", 
-            label: "آخر مشروع", 
-            icon: Clock, 
+          {
+            val: recentPlays.length > 0 ? formatRelativeTime(recentPlays[0].created_at) : "لا يوجد",
+            label: "آخر مشروع",
+            icon: Clock,
             color: "bg-secondary text-muted-foreground border-border",
-            loading: dataLoading 
+            loading: dataLoading,
           },
-          { 
-            val: remainingGenerations !== null ? `${remainingGenerations} محاولة` : "غير محدود", 
-            label: "المحاولات المتبقية", 
-            icon: Sparkles, 
+          {
+            val: remainingGenerations !== null ? `${remainingGenerations} محاولة` : "غير محدود",
+            label: "المحاولات المتبقية",
+            icon: Sparkles,
             color: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-            loading: dataLoading 
-          }
+            loading: dataLoading,
+          },
         ].map((stat, i) => (
           <div key={i} className="glass-morphism rounded-[2rem] p-8 flex items-center justify-between shadow-xl hover:translate-y-[-4px] transition-all duration-300 group">
             <div className="flex flex-col gap-1">
@@ -294,30 +274,30 @@ export function DashboardClient() {
 
       {/* Upload + Text Input Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-        
+
         {/* File Upload Area */}
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3 px-1">
             <UploadCloud className="text-primary" size={20} />
             <h3 className="text-xl font-bold text-foreground">رفع ملف</h3>
           </div>
-          <div 
-            className="glass-morphism border-2 border-dashed border-border/60 hover:border-primary/50 transition-all duration-500 rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center gap-6 relative cursor-pointer group h-[350px] overflow-hidden" 
+          <div
+            className="glass-morphism border-2 border-dashed border-border/60 hover:border-primary/50 transition-all duration-500 rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center gap-6 relative cursor-pointer group h-[350px] overflow-hidden"
             onClick={() => !file && fileInputRef.current?.click()}
           >
             <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/[0.02] transition-colors duration-500"></div>
-            <input 
-              type="file" 
+            <input
+              type="file"
               ref={fileInputRef}
-              accept=".txt,.pdf,.docx" 
+              accept=".txt,.pdf,.docx"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
               className="hidden"
             />
-            
+
             <div className="h-24 w-24 rounded-[2rem] bg-secondary/80 group-hover:bg-primary/10 flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_30px_rgba(212,175,55,0.2)]">
               <UploadCloud className="text-muted-foreground group-hover:text-primary transition-colors duration-500" size={36} />
             </div>
-            
+
             <div className="space-y-2 relative z-10">
               <p className="text-lg text-foreground font-semibold">اسحب الملف هنا أو اضغط للاختيار</p>
               <p className="text-sm text-muted-foreground">يدعم ملفات PDF, Word, TXT حتى 10 ميجابايت</p>
@@ -327,11 +307,11 @@ export function DashboardClient() {
               <div className="mt-2 flex items-center gap-3 bg-primary/10 text-primary px-6 py-3 rounded-2xl text-[15px] font-bold border border-primary/30 shadow-lg animate-in zoom-in-95" onClick={(e) => e.stopPropagation()}>
                 <FileText size={20} />
                 <span className="max-w-[200px] truncate">{file.name}</span>
-                <button onClick={() => setFile(null)} className="hover:text-foreground transition-colors p-1 rounded-full hover:bg-primary/20 mr-2"><X size={18}/></button>
+                <button onClick={() => setFile(null)} className="hover:text-foreground transition-colors p-1 rounded-full hover:bg-primary/20 mr-2"><X size={18} /></button>
               </div>
             ) : (
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="mt-2 rounded-2xl border-border bg-background/50 hover:bg-primary hover:text-primary-foreground px-10 h-12 text-[15px] font-bold transition-all relative z-10"
                 onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
               >
@@ -356,16 +336,15 @@ export function DashboardClient() {
               dir="rtl"
             />
             {text && (
-               <button 
-                onClick={() => setText("")} 
+              <button
+                onClick={() => setText("")}
                 className="absolute top-6 left-6 p-2.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300"
               >
-                 <X size={18} />
-               </button>
+                <X size={18} />
+              </button>
             )}
           </div>
         </div>
-
       </div>
 
       {/* Generate Button / Progress Bar */}
@@ -380,7 +359,7 @@ export function DashboardClient() {
               <span className="text-sm font-black text-foreground">{Math.round(progress)}%</span>
             </div>
             <div className="w-full h-4 bg-secondary rounded-full overflow-hidden border border-border/50 relative">
-              <div 
+              <div
                 className="h-full bg-gradient-to-r from-primary/80 to-primary transition-all duration-500 ease-out rounded-full relative"
                 style={{ width: `${progress}%` }}
               >
@@ -403,7 +382,7 @@ export function DashboardClient() {
                 <Sparkles size={24} className="animate-pulse" />
               </span>
             </Button>
-            
+
             <Button
               variant="ghost"
               onClick={() => setResult(demoPlay)}
@@ -431,7 +410,7 @@ export function DashboardClient() {
             </Link>
           )}
         </div>
-        
+
         {dataLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[1, 2, 3].map((i) => (
@@ -451,7 +430,7 @@ export function DashboardClient() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {recentPlays.map((play) => (
-              <div 
+              <div
                 key={play.id}
                 className="rounded-[2rem] border border-border/50 overflow-hidden relative group cursor-pointer shadow-xl hover:border-primary/40 transition-all duration-500 bg-card/60 backdrop-blur-sm hover:translate-y-[-8px]"
               >
@@ -462,13 +441,15 @@ export function DashboardClient() {
                       <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
                         <Film className="text-primary" size={18} />
                       </div>
-                      <p className="text-[11px] font-bold text-muted-foreground bg-secondary px-3 py-1 rounded-full uppercase tracking-wider">{formatRelativeTime(play.created_at)}</p>
+                      <p className="text-[11px] font-bold text-muted-foreground bg-secondary px-3 py-1 rounded-full uppercase tracking-wider">
+                        {formatRelativeTime(play.created_at)}
+                      </p>
                     </div>
                     <h3 className="font-bold text-xl text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       {play.title}
                     </h3>
                   </div>
-                  
+
                   <div className="flex items-center justify-between pt-4 border-t border-border/30">
                     <div className="flex -space-x-2 space-x-reverse">
                       {[1, 2].map((i) => (
@@ -489,10 +470,10 @@ export function DashboardClient() {
         )}
       </div>
 
-      <PremiumModal 
-        isOpen={isPremiumModalOpen} 
-        onClose={() => setIsPremiumModalOpen(false)} 
-        limits={usageLimits} 
+      <PremiumModal
+        isOpen={isPremiumModalOpen}
+        onClose={() => setIsPremiumModalOpen(false)}
+        limits={usageLimits}
       />
     </div>
   );

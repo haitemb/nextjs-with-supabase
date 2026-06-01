@@ -84,7 +84,7 @@ export function PremiumModal({ isOpen, onClose, limits }: PremiumModalProps) {
           <div className="w-full bg-secondary/40 border border-border/40 rounded-[2.5rem] p-8 flex flex-col md:flex-row items-center justify-around gap-8 relative group">
             <div className="flex flex-col items-center gap-3">
               <span className="text-muted-foreground font-bold text-sm uppercase tracking-widest">المحاولات المتبقية</span>
-              <span className="text-4xl font-black text-foreground">٠</span>
+              <span className="text-4xl font-black text-foreground">0</span>
             </div>
             
             <div className="hidden md:block w-px h-12 bg-border/40"></div>
