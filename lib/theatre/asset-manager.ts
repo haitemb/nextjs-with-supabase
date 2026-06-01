@@ -1,103 +1,112 @@
-import { THEATRE_CONFIG } from "./theatre-config";
-import { assets } from "@/lib/assets";
+import { assets, ASSET_BASE } from "@/lib/assets";
+
+// ---------------------------------------------------------------------------
+// BACKGROUND RESOLUTION
+// ---------------------------------------------------------------------------
 
 /**
- * Resolves the clean background path based on settings/hints
+ * Returns the background URL for a scene.
+ * Priority: Gemini's direct full URL (backgroundPath) → legacy hint string.
  */
-export function getBackgroundAsset(setting: string = ""): string {
-  const normalizedSetting = setting.toLowerCase().trim();
+export function getBackgroundAsset(
+  settingHint: string = "",
+  backgroundPath?: string   // full URL from Gemini
+): string {
+  if (backgroundPath && backgroundPath.startsWith("http")) {
+    return backgroundPath;
+  }
+  return resolveBackgroundFromHint(settingHint);
+}
 
-  if (normalizedSetting.includes("arab-bedroom") || normalizedSetting.includes("arab_bedroom")) {
-    return assets.backgrounds.arabBedroom;
-  }
-  if (normalizedSetting.includes("dreamy") || normalizedSetting.includes("حلم") || normalizedSetting.includes("خيال")) {
-    return assets.backgrounds.dreamy;
-  }
-  if (normalizedSetting.includes("bedroom") || normalizedSetting.includes("dorm") || normalizedSetting.includes("غرفة")) {
-    return assets.backgrounds.bedroom;
-  }
-  if (normalizedSetting.includes("street") || normalizedSetting.includes("road") || normalizedSetting.includes("شارع")) {
-    return assets.backgrounds.street;
-  }
-  if (normalizedSetting.includes("library") || normalizedSetting.includes("مكتبة")) {
-    return assets.backgrounds.library;
-  }
-  if (normalizedSetting.includes("class") || normalizedSetting.includes("school") || normalizedSetting.includes("مدرسة") || normalizedSetting.includes("صف")) {
-    return assets.backgrounds.classroom;
-  }
-  if (normalizedSetting.includes("cafe") || normalizedSetting.includes("مقاهي") || normalizedSetting.includes("مقهى")) {
-    return assets.backgrounds.cafe;
-  }
-
+/** Legacy fallback — for old cached plays without backgroundPath */
+function resolveBackgroundFromHint(hint: string): string {
+  const s = hint.toLowerCase().trim();
+  if (s.includes("arab-bedroom") || s.includes("arab_bedroom")) return assets.backgrounds.arabBedroom;
+  if (s.includes("dreamy") || s.includes("حلم") || s.includes("خيال"))   return assets.backgrounds.dreamy;
+  if (s.includes("bedroom") || s.includes("غرفة") || s.includes("نوم"))  return assets.backgrounds.bedroom;
+  if (s.includes("street")  || s.includes("شارع"))                       return assets.backgrounds.street;
+  if (s.includes("library") || s.includes("مكتبة"))                      return assets.backgrounds.library;
+  if (s.includes("class")   || s.includes("school") || s.includes("مدرسة") || s.includes("صف")) return assets.backgrounds.classroom;
+  if (s.includes("cafe")    || s.includes("مقهى"))                       return assets.backgrounds.cafe;
+  if (s.includes("desk")    || s.includes("مكتب"))                       return assets.backgrounds.desk;
+  if (s.includes("home")    || s.includes("منزل") || s.includes("بيت")) return assets.backgrounds.home;
   return assets.backgrounds.bedroom;
 }
 
-/**
- * Resolves the character emotion sprite path with dynamic fallbacks
- */
-export function getCharacterSprite(name: string, emotion: string = "neutral", isTalking: boolean = false, isBlinking: boolean = false): string {
-  const normalizedName = name.toLowerCase().trim();
+// ---------------------------------------------------------------------------
+// CHARACTER SPRITE RESOLUTION
+// ---------------------------------------------------------------------------
 
-  // 1. Arab Girl (Rawan)
-  if (normalizedName.includes("روان") || normalizedName.includes("rawan")) {
-    const normEmotion = emotion.toLowerCase().trim();
-    if (isTalking) {
-      return assets.characters.arabGirl.happyTalking;
-    }
-    if (normEmotion.includes("sad") || normEmotion.includes("حزين")) {
-      return assets.characters.arabGirl.sad;
-    }
-    if (normEmotion.includes("think") || normEmotion.includes("تفكير") || normEmotion.includes("thinking") || normEmotion.includes("تفكر")) {
-      return assets.characters.arabGirl.thinking;
-    }
-    if (normEmotion.includes("happy") || normEmotion.includes("سعيد") || normEmotion.includes("talking")) {
-      return assets.characters.arabGirl.happyTalking;
-    }
+/**
+ * Returns the sprite URL for a character at a given emotion.
+ *
+ * Priority:
+ *  1. spritePath — the per-line full URL Gemini put directly on the dialogue line
+ *  2. sprites map — the character-level map Gemini built (keyed by emotion)
+ *  3. Legacy name-based heuristic for old cached plays
+ */
+export function getCharacterSprite(
+  name: string,
+  emotion: string = "neutral",
+  isTalking: boolean = false,
+  isBlinking: boolean = false,
+  spritePath?: string,                        // per-line direct URL  (NEW)
+  sprites?: Record<string, string>            // character sprites map (NEW)
+): string {
+  // 1. Direct per-line URL from Gemini — most accurate
+  if (spritePath && spritePath.startsWith("http")) {
+    return spritePath;
+  }
+
+  // 2. Emotion lookup in the character's sprites map
+  if (sprites && typeof sprites === "object") {
+    const e = emotion.toLowerCase();
+    const talkingKey = isTalking ? (sprites["talking"] || sprites["happy-talking"]) : null;
+    const emotionKey = sprites[e];
+    const neutral    = sprites["neutral"];
+    const resolved   = talkingKey || emotionKey || neutral;
+    if (resolved) return resolved;
+  }
+
+  // 3. Legacy fallback (for old cached plays)
+  return legacyResolveByName(name, emotion, isTalking, isBlinking);
+}
+
+function legacyResolveByName(
+  name: string,
+  emotion: string,
+  isTalking: boolean,
+  isBlinking: boolean
+): string {
+  const n = name.toLowerCase().trim();
+  const e = emotion.toLowerCase().trim();
+
+  if (n.includes("روان") || n.includes("rawan")) {
+    if (isTalking || e.includes("happy"))  return assets.characters.arabGirl.happyTalking;
+    if (e.includes("sad"))                 return assets.characters.arabGirl.sad;
+    if (e.includes("think"))              return assets.characters.arabGirl.thinking;
     return assets.characters.arabGirl.neutral;
   }
 
-  // 2. Wall Clock character
-  if (normalizedName.includes("clock") || normalizedName.includes("ساعة") || normalizedName.includes("المنبه")) {
+  if (n.includes("clock") || n.includes("ساعة") || n.includes("المنبه")) {
     return assets.characters.clock.default;
   }
 
-  // 3. Fallback set (blond-girl)
-  const normEmotion = emotion.toLowerCase().trim();
-  const isSad = normEmotion.includes("sad") || normEmotion.includes("حزين");
-
-  // Determine Sprite filename based on state
-  if (isBlinking && !isTalking) {
-    return assets.characters.blondGirl.closedEyes;
-  }
-
-  if (isTalking) {
-    if (isSad) {
-      return assets.characters.blondGirl.sadTalking;
-    }
-    return assets.characters.blondGirl.talking;
-  }
-
-  // Pure emotion state mappings
-  if (normEmotion.includes("sad") || normEmotion.includes("حزين")) {
-    return assets.characters.blondGirl.sad;
-  }
-  if (normEmotion.includes("surprised") || normEmotion.includes("مندهش") || normEmotion.includes("تفاجأ")) {
-    return assets.characters.blondGirl.surprised;
-  }
-  if (normEmotion.includes("happy") || normEmotion.includes("سعيد")) {
-    return assets.characters.blondGirl.happy;
-  }
-
-  // Fallback to neutral
+  // Generic female fallback
+  if (isBlinking) return assets.characters.blondGirl.closedEyes;
+  if (isTalking)  return e.includes("sad") ? assets.characters.blondGirl.sadTalking : assets.characters.blondGirl.talking;
+  if (e.includes("sad"))       return assets.characters.blondGirl.sad;
+  if (e.includes("surprised")) return assets.characters.blondGirl.surprised;
+  if (e.includes("happy"))     return assets.characters.blondGirl.happy;
   return assets.characters.blondGirl.neutral;
 }
 
-/**
- * Preloads list of image URLs in the background
- */
+// ---------------------------------------------------------------------------
+// ASSET PRELOADER
+// ---------------------------------------------------------------------------
+
 export function preloadAssets(urls: string[]) {
   if (typeof window === "undefined") return;
-
   urls.forEach((url) => {
     const img = new Image();
     img.src = url;
